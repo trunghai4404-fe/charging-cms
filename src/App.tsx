@@ -1,0 +1,69 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ConfigProvider, theme } from 'antd';
+import { useAppSelector } from './redux/hooks';
+import AdminLayout from './layouts/AdminLayout';
+import Login from './pages/auth/Login';
+import Dashboard from './pages/dashboard/Dashboard';
+import './App.css';
+
+function App() {
+  const { isDarkMode } = useAppSelector((state) => state.theme);
+
+  return (
+    <ConfigProvider
+      theme={{
+        algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: {
+          colorPrimary: "#2563EB",
+          fontFamily: '"Nunito Sans", system-ui, sans-serif',
+          colorBorder: isDarkMode ? "#303030" : "#E9ECEF",
+          colorBgLayout: isDarkMode ? "#141414" : "#F4F7F9",
+          borderRadius: 8,
+        },
+        components: {
+          Layout: {
+            siderBg: isDarkMode ? "#1f1f1f" : "#ffffff",
+            headerBg: isDarkMode ? "#141414" : "#ffffff",
+          },
+          Menu: {
+            itemBg: "transparent",
+            itemSelectedBg: isDarkMode ? "rgba(37, 99, 235, 0.2)" : "#EFF6FF",
+            itemSelectedColor: "#2563EB",
+            itemColor: isDarkMode ? "rgba(255, 255, 255, 0.85)" : "#4B5563",
+          },
+          Table: {
+            headerBg: isDarkMode ? "#1d1d1d" : "#EDF2F4",
+            headerColor: isDarkMode ? "#fff" : "#111827",
+          },
+          Card: {
+            headerFontSize: 16,
+            fontWeightStrong: 600,
+          },
+        },
+      }}
+    >
+      <Router>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          
+          <Route path="/" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="stations" element={<div>Trạm sạc (Placeholder)</div>} />
+            <Route path="chargers" element={<div>Thiết bị sạc (Placeholder)</div>} />
+            <Route path="sessions" element={<div>Phiên sạc (Placeholder)</div>} />
+            <Route path="users" element={<div>Người dùng (Placeholder)</div>} />
+            <Route path="wallets" element={<div>Giao dịch (Placeholder)</div>} />
+            <Route path="invoices" element={<div>Hóa đơn (Placeholder)</div>} />
+            <Route path="notifications" element={<div>Thông báo (Placeholder)</div>} />
+          </Route>
+          
+          {/* Catch all route */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Router>
+    </ConfigProvider>
+  );
+}
+
+export default App;

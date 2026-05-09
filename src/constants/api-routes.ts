@@ -1,0 +1,115 @@
+import { ENV } from "./env";
+
+const ENDPOINT_URL = ENV.END_POINT || '';
+const API = '/api';
+const VERSION = '/v1';
+const BASE_URL = `${ENDPOINT_URL}${API}${VERSION}`;
+
+export const API_ROUTES = {
+  AUTH: {
+    REGISTER: `${BASE_URL}/auth/register`,
+    REQUEST_OTP: `${BASE_URL}/auth/request-otp`,
+    VERIFY_OTP: `${BASE_URL}/auth/verify-otp`,
+    LOGIN: `${BASE_URL}/auth/login`,
+    CHANGE_PASSWORD: `${BASE_URL}/auth/change-password`,
+    FORGOT_PASSWORD_REQUEST_OTP: `${BASE_URL}/auth/forgot-password/request-otp`,
+    FORGOT_PASSWORD_CONFIRM: `${BASE_URL}/auth/forgot-password/confirm`,
+  },
+  USERS: {
+    ME: `${BASE_URL}/users/me`,
+    ME_CHARGING_SESSIONS: `${BASE_URL}/users/me/charging-sessions`,
+    VERIFY_EMAIL_CHANGE: `${BASE_URL}/users/me/verify-email-change`,
+    VERIFY_PHONE_CHANGE: `${BASE_URL}/users/me/verify-phone-change`,
+    DEVICES: `${BASE_URL}/users/me/devices`,
+    ME_VEHICLE: `${BASE_URL}/users/me/vehicle`,
+  },
+  WALLETS: {
+    ME: `${BASE_URL}/wallets/me`,
+    TRANSACTIONS: `${BASE_URL}/wallets/me/transactions`,
+    TOPUP: `${BASE_URL}/wallets/me/topup`,
+    TOPUP_VNPAY: `${BASE_URL}/wallets/me/topup/vnpay`,
+  },
+  INVOICES: {
+    GET_ALL: `${BASE_URL}/invoices`,
+    DETAILS: (id: string) => `${BASE_URL}/invoices/${id}`,
+    PAY: (id: string) => `${BASE_URL}/invoices/${id}/pay`,
+    PAY_VNPAY: (id: string) => `${BASE_URL}/invoices/${id}/pay-vnpay`,
+  },
+  PAYMENTS: {
+    VNPAY_IPN: `${BASE_URL}/payments/vnpay-ipn`,
+    VNPAY_RETURN: `${BASE_URL}/payments/vnpay-return`,
+  },
+  BOOKINGS: {
+    CREATE: `${BASE_URL}/bookings`,
+    ME_ACTIVE: `${BASE_URL}/bookings/me/active`,
+    CANCEL: (id: string) => `${BASE_URL}/bookings/${id}`,
+    SCAN_QR: `${BASE_URL}/bookings/scan-qr`,
+  },
+  CHARGING_SESSIONS: {
+    GET_ALL: `${BASE_URL}/charging-sessions`,
+    CREATE: `${BASE_URL}/charging-sessions`,
+    DETAILS: (id: string) => `${BASE_URL}/charging-sessions/${id}`,
+    START: (id: string) => `${BASE_URL}/charging-sessions/${id}/start`,
+    PAUSE: (id: string) => `${BASE_URL}/charging-sessions/${id}/pause`,
+    RESUME: (id: string) => `${BASE_URL}/charging-sessions/${id}/resume`,
+    STOP: (id: string) => `${BASE_URL}/charging-sessions/${id}/stop`,
+  },
+  NOTIFICATIONS: {
+    GET_ALL: `${BASE_URL}/notifications`,
+    UNREAD_COUNT: `${BASE_URL}/notifications/unread-count`,
+    READ: (id: string) => `${BASE_URL}/notifications/${id}/read`,
+    READ_ALL: `${BASE_URL}/notifications/read-all`,
+  },
+  STATIONS: {
+    GET_ALL: `${BASE_URL}/stations`,
+    NEARBY: `${BASE_URL}/stations/nearby`,
+    DETAILS: (id: string) => `${BASE_URL}/stations/${id}`,
+  },
+  CHARGERS: {
+    DETAILS: (id: string) => `${BASE_URL}/chargers/${id}`,
+    BY_STATION: (stationId: string) => `${BASE_URL}/chargers/stations/${stationId}`,
+    TELEMETRY: (chargerCode: string) => `${BASE_URL}/chargers/${chargerCode}/telemetry`,
+    COMMAND_ACK: (chargerCode: string, commandId: string) => `${BASE_URL}/chargers/${chargerCode}/commands/${commandId}/ack`,
+  },
+  VEHICLES: {
+    GET_ALL: `${BASE_URL}/vehicles`,
+    DETAILS: (id: string) => `${BASE_URL}/vehicles/${id}`,
+    JOURNEY_CALC_VEHICLE: (id: string) => `${BASE_URL}/vehicles/${id}/journey-calc`,
+    JOURNEY_CALC_CHARGER: (id: string) => `${BASE_URL}/chargers/${id}/journey-calc`,
+    JOURNEY_CALC: `${BASE_URL}/journey-calc`,
+  },
+  ADMIN: {
+    STATIONS: {
+      GET_ALL: `${BASE_URL}/admin/stations`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/stations/${id}`,
+      CREATE: `${BASE_URL}/admin/stations`,
+      UPDATE: (id: string) => `${BASE_URL}/admin/stations/${id}`,
+      UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/stations/${id}/status`,
+      DELETE: (id: string) => `${BASE_URL}/admin/stations/${id}`,
+    },
+    CHARGERS: {
+      GET_ALL: `${BASE_URL}/admin/chargers`,
+      MONITORING: `${BASE_URL}/admin/chargers/monitoring`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/chargers/${id}`,
+      CREATE: `${BASE_URL}/admin/chargers`,
+      UPDATE: (id: string) => `${BASE_URL}/admin/chargers/${id}`,
+      UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/chargers/${id}/status`,
+      DELETE: (id: string) => `${BASE_URL}/admin/chargers/${id}`,
+      HEARTBEATS: (id: string) => `${BASE_URL}/admin/chargers/${id}/heartbeats`,
+    },
+    USERS: {
+      GET_ALL: `${BASE_URL}/admin/users`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/users/${id}`,
+      UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/users/${id}/status`,
+      GET_ROLES: (id: string) => `${BASE_URL}/admin/users/${id}/roles`,
+      UPDATE_ROLES: (id: string) => `${BASE_URL}/admin/users/${id}/roles`,
+    },
+    INVOICES: {
+      GET_ALL: `${BASE_URL}/admin/invoices`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/invoices/${id}`,
+    },
+    NOTIFICATIONS: {
+      CREATE: `${BASE_URL}/admin/notifications`,
+    },
+  },
+};
