@@ -2,8 +2,10 @@ import type { AxiosRequestConfig } from "axios";
 import axiosClient from "./axios.instance";
 
 interface ApiResponse<T> {
-    isSuccess?: boolean;
+    success: boolean;
     data: T;
+    message?: string;
+    isSuccess?: boolean;
     error?: string | null;
     errorCode?: string | null;
     validationErrors?: unknown;

@@ -7,18 +7,18 @@ import {
   FileTextOutlined,
   BellOutlined,
   WalletOutlined,
+  RightOutlined,
+  LeftOutlined,
 } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
-
+import { useState } from 'react';
+import { EvCharger } from 'lucide-react';
 const { Sider } = Layout;
 
-interface AppSidebarProps {
-  collapsed: boolean;
-}
-
-const AppSidebar = ({ collapsed }: AppSidebarProps) => {
+const AppSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
   const menuItems = [
     {
@@ -33,7 +33,7 @@ const AppSidebar = ({ collapsed }: AppSidebarProps) => {
     },
     {
       key: '/chargers',
-      icon: <ThunderboltOutlined />,
+      icon: <EvCharger size={14} />,
       label: 'Thiết bị sạc',
     },
     {
@@ -65,9 +65,10 @@ const AppSidebar = ({ collapsed }: AppSidebarProps) => {
 
   return (
     <Sider
-      trigger={null}
+      trigger={collapsed ? <RightOutlined /> : <LeftOutlined />}
       collapsible
       collapsed={collapsed}
+      onCollapse={(value) => setCollapsed(value)}
       width={260}
       style={{
         overflow: 'auto',
@@ -79,6 +80,7 @@ const AppSidebar = ({ collapsed }: AppSidebarProps) => {
         boxShadow: '2px 0 8px 0 rgba(29,35,41,.05)',
         zIndex: 10,
       }}
+
     >
       <div
         style={{
@@ -100,7 +102,7 @@ const AppSidebar = ({ collapsed }: AppSidebarProps) => {
             transition: 'all 0.2s',
           }}
         >
-          {collapsed ? 'EV' : 'EV CHARGING'}
+          {collapsed ? 'EV' : 'EV SYSTEM'}
         </div>
       </div>
       <Menu

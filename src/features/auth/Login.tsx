@@ -6,6 +6,8 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { setCredentials } from '../../redux/slices/authSlice';
 import callApi from '../../apis/handleApi';
 import { API_ROUTES } from '../../constants/api-routes';
+import Cookies from 'js-cookie';
+import { ACCESS_TOKEN } from '../../constants/cookies';
 
 const { Title, Text } = Typography;
 
@@ -22,28 +24,34 @@ const Login = () => {
   const onFinish = async (values: any) => {
     try {
       setLoading(true);
-      // Dummy flow for now. Replace with actual API call
-      // const res = await callApi(API_ROUTES.AUTH.LOGIN, {
-      //   phoneOrEmail: values.username,
-      //   password: values.password,
-      // }, 'post');
+      // Gọi API đăng nhập
+      const res: any = await callApi(API_ROUTES.AUTH.LOGIN, {
+        phoneOrEmail: values.username,
+        password: values.password,
+      }, 'post');
+
+      if (res.success && res.data?.accessToken) {
+        // Cài đặt cookie thủ công tạm thời để axios có thể lấy ra ở request lấy profile ngay sau đây
+        Cookies.set(ACCESS_TOKEN, res.data.accessToken, { expires: 7 });
+
+        // Gọi API lấy profile user
+        const userRes: any = await callApi(API_ROUTES.USERS.ME, undefined, 'get');
+
+        if (userRes.success && userRes.data) {
+          dispatch(setCredentials({
+            user: userRes.data,
+            accessToken: res.data.accessToken
+          }));
+          message.success('Đăng nhập thành công');
+          navigate('/dashboard');
+        } else {
+          message.error(userRes.message || 'Không thể lấy thông tin người dùng');
+        }
+      } else {
+        message.error(res.message || 'Tài khoản hoặc mật khẩu không chính xác');
+      }
       
-      // MOCK DATA for layout demonstration
-      setTimeout(() => {
-        dispatch(setCredentials({
-          user: {
-            id: '1',
-            fullName: 'Admin Demo',
-            isVerified: true,
-            isActive: true,
-            roles: ['ADMIN']
-          },
-          accessToken: 'demo_token_123'
-        }));
-        message.success('Đăng nhập thành công');
-        navigate('/dashboard');
-        setLoading(false);
-      }, 1000);
+      setLoading(false);
 
     } catch (error: any) {
       setLoading(false);

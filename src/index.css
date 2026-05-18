@@ -1,4 +1,6 @@
-html, body, #root {
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -6,4 +8,74 @@ html, body, #root {
 
 * {
   box-sizing: border-box;
+}
+
+.ant-layout-sider-trigger {
+  background: transparent !important;
+  color: #000000E0 !important;
+  height: 64px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ant-layout-sider-trigger:hover {
+  background: #FFFFFF !important;
+  color: #000000E0 !important;
+}
+
+.ant-layout-sider-trigger .anticon-left,
+.ant-layout-sider-trigger .anticon-right {
+  border: 1px solid #E0E0E0 !important;
+  padding: 6px !important;
+  border-radius: 6px !important;
+}
+
+.ant-layout-sider-trigger:hover .anticon-left,
+.ant-layout-sider-trigger:hover .anticon-right {
+  border-color: #007BFF !important;
+  color: #007BFF !important;
+}
+
+/* Smooth transitions for all interactive elements */
+.ant-btn,
+.ant-input,
+.ant-select,
+.ant-card,
+.ant-table-row,
+.ant-menu-item {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Custom scrollbar for better UX */
+.ant-table-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ant-table-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Dark mode scrollbar */
+[data-theme='dark'] .ant-table-body::-webkit-scrollbar-track {
+  background: #262626;
+}
+
+[data-theme='dark'] .ant-table-body::-webkit-scrollbar-thumb {
+  background: #404040;
+}
+
+[data-theme='dark'] .ant-table-body::-webkit-scrollbar-thumb:hover {
+  background: #595959;
 }

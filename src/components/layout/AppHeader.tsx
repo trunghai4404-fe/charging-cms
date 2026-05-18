@@ -7,12 +7,7 @@ import { useNavigate } from 'react-router-dom';
 
 const { Header } = Layout;
 
-interface AppHeaderProps {
-  collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
-}
-
-const AppHeader = ({ collapsed, setCollapsed }: AppHeaderProps) => {
+const AppHeader = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user } = useAppSelector((state) => state.auth);
@@ -51,12 +46,12 @@ const AppHeader = ({ collapsed, setCollapsed }: AppHeaderProps) => {
         background: colorBgContainer,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'flex-end',
         boxShadow: '0 1px 4px rgba(0,21,41,.08)',
         zIndex: 1,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center' }}>
+      {/* <div style={{ display: 'flex', alignItems: 'center' }}>
         <Button
           type="text"
           icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
@@ -68,7 +63,7 @@ const AppHeader = ({ collapsed, setCollapsed }: AppHeaderProps) => {
             marginLeft: -24,
           }}
         />
-      </div>
+      </div> */}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <Switch

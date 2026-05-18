@@ -53,6 +53,7 @@ export const API_ROUTES = {
     PAUSE: (id: string) => `${BASE_URL}/charging-sessions/${id}/pause`,
     RESUME: (id: string) => `${BASE_URL}/charging-sessions/${id}/resume`,
     STOP: (id: string) => `${BASE_URL}/charging-sessions/${id}/stop`,
+    SUMMARY: `${BASE_URL}/charging-sessions/summary`,
   },
   NOTIFICATIONS: {
     GET_ALL: `${BASE_URL}/notifications`,
@@ -96,6 +97,8 @@ export const API_ROUTES = {
       UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/chargers/${id}/status`,
       DELETE: (id: string) => `${BASE_URL}/admin/chargers/${id}`,
       HEARTBEATS: (id: string) => `${BASE_URL}/admin/chargers/${id}/heartbeats`,
+      BY_STATION: (stationId: string) => `${BASE_URL}/admin/chargers/stations/${stationId}`,
+      SUMMARY: `${BASE_URL}/admin/chargers/summary`,
     },
     USERS: {
       GET_ALL: `${BASE_URL}/admin/users`,

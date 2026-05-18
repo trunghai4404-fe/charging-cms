@@ -2,9 +2,15 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { ConfigProvider, theme } from 'antd';
 import { useAppSelector } from './redux/hooks';
 import AdminLayout from './layouts/AdminLayout';
-import Login from './pages/auth/Login';
-import Dashboard from './pages/dashboard/Dashboard';
+import Login from './features/auth/Login';
+import Dashboard from './features/dashboard/Dashboard';
+import StationsPage from './features/stations/pages/Stations';
+import StationDetail from './features/stations/pages/StationDetail';
 import './App.css';
+import ChargerPage from '@/features/chargers/pages/charger';
+import ChargingSessionsPage from '@/features/chargingSessions/pages/ChargingSessionsPage';
+import ChargingSessionDetail from '@/features/chargingSessions/pages/ChargingSessionDetail';
+import UsersPage from '@/features/users/UsersPage';
 
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
@@ -45,19 +51,21 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
-          
+
           <Route path="/" element={<AdminLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="stations" element={<div>Trạm sạc (Placeholder)</div>} />
-            <Route path="chargers" element={<div>Thiết bị sạc (Placeholder)</div>} />
-            <Route path="sessions" element={<div>Phiên sạc (Placeholder)</div>} />
-            <Route path="users" element={<div>Người dùng (Placeholder)</div>} />
+            <Route path="stations" element={<StationsPage />} />
+            <Route path="stations/view/:id" element={<StationDetail />} />
+            <Route path="chargers" element={<ChargerPage />} />
+            <Route path="sessions" element={<ChargingSessionsPage />} />
+            <Route path="sessions/view/:id" element={<ChargingSessionDetail />} />
+            <Route path="users" element={<UsersPage />} />
             <Route path="wallets" element={<div>Giao dịch (Placeholder)</div>} />
             <Route path="invoices" element={<div>Hóa đơn (Placeholder)</div>} />
             <Route path="notifications" element={<div>Thông báo (Placeholder)</div>} />
           </Route>
-          
+
           {/* Catch all route */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
