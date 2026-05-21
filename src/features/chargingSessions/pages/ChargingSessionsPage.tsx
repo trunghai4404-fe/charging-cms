@@ -52,7 +52,7 @@ export default function ChargingSessionsPage() {
                     PAUSED: data.paused || 0,
                     STOPPED: data.stopped || 0,
                     BILLED: data.billed || 0,
-                    COMPLETED: data.complete || 0,
+                    COMPLETE: data.complete || 0,
                     FAILED: data.failed || 0,
                     CANCELLED: data.cancelled || 0,
                 };

@@ -115,7 +115,7 @@ export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps)
                   <YAxis tick={{ fontSize: 12 }} />
                   <RechartsTooltip
                     labelFormatter={(label) => formatTime(label as string)}
-                    formatter={(value: number) => [`${value.toFixed(2)} W`, 'Công suất']}
+                    formatter={(value) => [`${Number(value).toFixed(2)} W`, 'Công suất']}
                   />
                   <Line
                     type="monotone"

@@ -1,34 +1,40 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom';
 import { getChargingSessionById } from '../services/chargingSessions.services';
-import { getInvoiceById } from '@/features/invoices/services/invoice.services';
-import type { InvoiceDetail } from '@/features/invoices/types/invoices';
 import type { SessionDetail } from '@/features/chargingSessions/types/chargingSessions';
 import { CHARGING_SESSION_STATUS_MAP } from '../types/chargingSessions';
-import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Modal, Table, Divider, message } from 'antd';
-import { getUserById } from '@/features/users/services/user.services';
-import type { UserDetail } from '@/features/users/types/user';
-import { ArrowLeftOutlined, FileTextOutlined, HistoryOutlined, ThunderboltOutlined, UserOutlined, MailOutlined, PhoneOutlined, CopyOutlined, NotificationOutlined } from '@ant-design/icons';
+import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Divider, message, Statistic, Progress, Badge, Descriptions } from 'antd';
+import {
+    ArrowLeftOutlined,
+    CopyOutlined,
+    UserOutlined,
+    MailOutlined,
+    PhoneOutlined,
+    ThunderboltOutlined,
+    EnvironmentOutlined,
+    ClockCircleOutlined,
+    CheckCircleOutlined,
+    WalletOutlined,
+    CarOutlined,
+    FileTextOutlined,
+    CreditCardOutlined,
+    GlobalOutlined,
+    HistoryOutlined,
+    BankOutlined
+} from '@ant-design/icons';
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 export default function ChargingSessionDetail() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [sessionDetail, setSessionDetail] = useState<SessionDetail | null>(null);
-    const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
     const [loading, setLoading] = useState(false);
 
-    // Invoice State
-    const [invoiceLoading, setInvoiceLoading] = useState(false);
-    const [invoiceDetail, setInvoiceDetail] = useState<InvoiceDetail | null>(null);
-    const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
-
-
-    const handleCopyId = async (id: string) => {
+    const handleCopyId = async (id: string, label?: string) => {
         try {
             await navigator.clipboard.writeText(id);
-            message.success('Đã sao chép ID');
+            message.success(`Đã sao chép ${label || 'ID'}`);
         } catch (error) {
             message.error('Không thể sao chép ID');
         }
@@ -41,39 +47,13 @@ export default function ChargingSessionDetail() {
                 const res = await getChargingSessionById(id);
                 if (res.success && res.data) {
                     setSessionDetail(res.data);
-                    // Fetch User Details after session is loaded
-                    loadUserDetail(res.data.userId);
                 }
             } catch (error) {
                 console.error('Failed to load session detail', error);
+                message.error('Không thể tải thông tin phiên sạc');
             } finally {
                 setLoading(false);
             }
-        }
-    }
-    const loadUserDetail = async (userId: string) => {
-        try {
-            const res = await getUserById(userId);
-            if (res.success) {
-                setUserDetail(res.data);
-            }
-        } catch (error) {
-            console.error('Failed to load user detail', error);
-        }
-    }
-
-    const loadInvoiceDetail = async (invoiceId: string) => {
-        setInvoiceLoading(true);
-        try {
-            const res = await getInvoiceById(invoiceId);
-            if (res.success) {
-                setInvoiceDetail(res.data);
-                setIsInvoiceModalOpen(true);
-            }
-        } catch (error) {
-            console.error('Failed to load invoice', error);
-        } finally {
-            setInvoiceLoading(false);
         }
     }
 
@@ -83,12 +63,34 @@ export default function ChargingSessionDetail() {
 
     const getStatusTag = (state: string) => {
         const config = CHARGING_SESSION_STATUS_MAP[state as keyof typeof CHARGING_SESSION_STATUS_MAP] || { text: state, color: 'default' };
-        return <Tag color={config.color} style={{ fontSize: '14px', padding: '4px 12px' }}>{config.text}</Tag>;
+        return <Tag color={config.color} style={{ fontSize: '14px', padding: '6px 16px', fontWeight: 500 }}>{config.text}</Tag>;
+    };
+
+    const formatCurrency = (amount: number, currency: string = 'VND') => {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(amount);
+    };
+
+    const formatDateTime = (dateString: string) => {
+        return new Date(dateString).toLocaleString('vi-VN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    };
+
+    const calculateProgress = () => {
+        if (!sessionDetail) return 0;
+        const { cost, targetAmount } = sessionDetail;
+        if (targetAmount <= 0) return 0;
+        return Math.min(Math.round((cost / targetAmount) * 100), 100);
     };
 
     if (loading && !sessionDetail) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
                 <Spin size="large" tip="Đang tải chi tiết phiên sạc..." />
             </div>
         );
@@ -96,283 +98,432 @@ export default function ChargingSessionDetail() {
 
     if (!sessionDetail) return null;
 
+    const progress = calculateProgress();
+
     return (
         <div style={{ padding: '0px' }}>
-            {/* Header Area */}
+            {/* Header */}
             <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Space size="middle">
+                <Space>
                     <Button
                         icon={<ArrowLeftOutlined />}
                         onClick={() => navigate('/sessions')}
                         type="text"
+                        size="large"
                     />
-                    <Title level={3} style={{ margin: 0 }}>Chi tiết phiên sạc</Title>
-
+                    <div>
+                        <Title level={3} style={{ margin: 0 }}>Chi tiết phiên sạc</Title>
+                        <Text type="secondary" style={{ fontSize: '14px' }}>
+                            {formatDateTime(sessionDetail.startAt)}
+                        </Text>
+                    </div>
                 </Space>
                 <Space>
-                    {sessionDetail.state === 'BILLED' && sessionDetail.invoiceId && (
-                        <Button
-                            type="primary"
-                            icon={<FileTextOutlined />}
-                            onClick={() => loadInvoiceDetail(sessionDetail.invoiceId)}
-                            loading={invoiceLoading}
-                        >
-                            Xem hóa đơn
-                        </Button>
-                    )}
+                    {getStatusTag(sessionDetail.state)}
                 </Space>
             </div>
 
-            <Row gutter={[24, 24]}>
-                {/* Main Stats Column */}
-                <Col span={24} lg={16}>
-                    <Card
-                        title={<Space>
-                            <Text >Mã phiên sạc: #{sessionDetail.id}</Text>
-                            <Button icon={<CopyOutlined />} onClick={() => handleCopyId(sessionDetail.id)} type="text" size="small" />
-                        </Space>}
-                        styles={{ body: { padding: '24px' } }}
-                        className="shadow-sm"
-                    >
-                        <Row gutter={[32, 32]}>
-
-                            <Col span={12}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <Text type="secondary" style={{ fontSize: '13px' }}>Trạng thái</Text>
-                                    <div>{getStatusTag(sessionDetail.state)}</div>
-                                </div>
-                            </Col>
-                            <Col span={12}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                    <Text type="secondary" style={{ fontSize: '13px' }}>Thiết bị sạc</Text>
-                                    <Text strong style={{ fontSize: '16px' }}>{sessionDetail.displayName}</Text>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <Text type="secondary" style={{ fontSize: '12px', fontFamily: 'monospace' }}>ID: {sessionDetail.chargerId}</Text>
-                                        <Button icon={<CopyOutlined />} onClick={() => handleCopyId(sessionDetail.chargerId)} type="text" size="small" />
-                                    </div>
-                                </div>
-                            </Col>
-                            <Col span={12}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '16px', background: '#f6ffed', borderRadius: '8px', border: '1px solid #b7eb8f' }}>
-                                    <Text type="secondary" style={{ color: '#52c41a' }}>Tổng điện năng</Text>
-                                    <Text strong style={{ color: '#52c41a', fontSize: '24px' }}>
-                                        {sessionDetail.energyKwh.toFixed(3)} <span style={{ fontSize: '14px' }}>kWh</span>
-                                    </Text>
-                                </div>
-                            </Col>
-                            <Col span={12}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '16px', background: '#e6f4ff', borderRadius: '8px', border: '1px solid #91caff' }}>
-                                    <Text type="secondary" style={{ color: '#1677ff' }}>Tổng chi phí</Text>
-                                    <Text strong style={{ color: '#1677ff', fontSize: '24px' }}>
-                                        {sessionDetail.cost.toLocaleString('vi-VN')} <span style={{ fontSize: '14px' }}>VNĐ</span>
-                                    </Text>
-                                </div>
-                            </Col>
-                        </Row>
-
-                        <Divider style={{ margin: '32px 0' }} />
-
-                        <Row gutter={[24, 24]}>
-                            <Col xs={24} sm={12}>
-                                <Space direction="vertical" size={2}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>Thời gian bắt đầu</Text>
-                                    <Text strong>{new Date(sessionDetail.startAt).toLocaleString('vi-VN')}</Text>
-                                </Space>
-                            </Col>
-                            <Col xs={24} sm={12}>
-                                <Space direction="vertical" size={2}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>Thời gian kết thúc</Text>
-                                    <Text strong>{sessionDetail.endAt ? new Date(sessionDetail.endAt).toLocaleString('vi-VN') : '-'}</Text>
-                                </Space>
-                            </Col>
-                            <Col xs={24} sm={12}>
-                                <Space direction="vertical" size={2}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>Ngày tạo hệ thống</Text>
-                                    <Text>{new Date(sessionDetail.createdAt).toLocaleString('vi-VN')}</Text>
-                                </Space>
-                            </Col>
-                            <Col xs={24} sm={12}>
-                                <Space direction="vertical" size={2}>
-                                    <Text type="secondary" style={{ fontSize: '12px' }}>Cập nhật lần cuối</Text>
-                                    <Text>{new Date(sessionDetail.updatedAt).toLocaleString('vi-VN')}</Text>
-                                </Space>
-                            </Col>
-                        </Row>
+            {/* Main Stats Cards */}
+            <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                        <Statistic
+                            title="Tổng điện năng"
+                            value={sessionDetail.energyKwh.toFixed(3)}
+                            suffix="kWh"
+                            prefix={<ThunderboltOutlined style={{ color: '#52c41a' }} />}
+                            valueStyle={{ color: '#52c41a', fontSize: '24px', fontWeight: 600 }}
+                        />
                     </Card>
                 </Col>
-
-                {/* User Info Column */}
-                <Col span={24} lg={8}>
-                    <Card
-                        title={<Space><UserOutlined /> Khách hàng</Space>}
-                        className="shadow-sm"
-                        styles={{ body: { padding: '24px' } }}
-                    >
-                        <Space direction="vertical" size={16} style={{ width: '100%' }}>
-                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
-                                <div style={{ width: '56px', height: '56px', borderRadius: '12px', background: 'linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', color: '#1677ff' }}>
-                                    <UserOutlined />
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                    <Text strong style={{ fontSize: '18px' }}>{userDetail?.fullName || 'Đang tải...'}</Text>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <Text type="secondary" style={{ fontSize: '12px', fontFamily: 'monospace' }}>ID: {sessionDetail.userId}</Text>
-                                        <Button
-                                            size='small'
-                                            icon={<CopyOutlined />}
-                                            onClick={() => {
-                                                handleCopyId(sessionDetail.userId);
-                                            }}></Button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <Divider style={{ margin: '8px 0' }} />
-
-                            <Space direction="vertical" size={12} style={{ width: '100%' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <MailOutlined style={{ color: '#8c8c8c' }} />
-                                    <Text>{userDetail?.email || '-'}</Text>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <PhoneOutlined style={{ color: '#8c8c8c' }} />
-                                    <Text>{userDetail?.phone || '-'}</Text>
-                                </div>
-                            </Space>
-
-                            <div style={{ marginTop: '8px', padding: '16px', background: '#fff7e6', borderRadius: '12px', border: '1px solid #ffe7ba' }}>
-                                <Space direction="vertical" size={4} style={{ width: '100%' }}>
-                                    <Text type="secondary" style={{ fontSize: '12px', color: '#d46b08' }}>Định mức sạc tối đa</Text>
-                                    <Title level={4} style={{ margin: 0, color: '#d46b08' }}>
-                                        {sessionDetail.targetAmount?.toLocaleString('vi-VN') || 0} <span style={{ fontSize: '14px', fontWeight: 'normal' }}>{sessionDetail.currency || 'VNĐ'}</span>
-                                    </Title>
-                                </Space>
-                            </div>
-                        </Space>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                        <Statistic
+                            title="Tổng chi phí"
+                            value={sessionDetail.cost.toLocaleString('vi-VN')}
+                            suffix="VNĐ"
+                            prefix={<WalletOutlined style={{ color: '#1677ff' }} />}
+                            valueStyle={{ color: '#1677ff', fontSize: '24px', fontWeight: 600 }}
+                        />
                     </Card>
-
-                    <Card
-                        title={<Space><HistoryOutlined /> Trạng thái vận hành</Space>}
-                        style={{ marginTop: '24px' }}
-                        bordered={false}
-                        className="shadow-sm"
-                        styles={{ body: { padding: '24px' } }}
-                    >
-                        <ul style={{ paddingLeft: '18px', margin: 0, color: 'rgba(0,0,0,0.45)', fontSize: '13px' }}>
-                            <li style={{ marginBottom: '8px' }}>Phiên sạc đã được hệ thống xác nhận hoàn tất.</li>
-                            <li style={{ marginBottom: '8px' }}>Dữ liệu đo lường đã được đồng bộ với máy sạc.</li>
-                            <li>Hóa đơn đã được khởi tạo tự động.</li>
-                        </ul>
+                </Col>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                        <Statistic
+                            title="Định mức tối đa"
+                            value={sessionDetail.targetAmount.toLocaleString('vi-VN')}
+                            suffix="VNĐ"
+                            prefix={<BankOutlined style={{ color: '#722ed1' }} />}
+                            valueStyle={{ color: '#722ed1', fontSize: '24px', fontWeight: 600 }}
+                        />
+                    </Card>
+                </Col>
+                <Col xs={24} sm={12} lg={6}>
+                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                        <div style={{ marginBottom: '8px' }}>
+                            <Text type="secondary" style={{ fontSize: '14px' }}>Tiến độ sạc</Text>
+                        </div>
+                        <Progress
+                            percent={progress}
+                            strokeColor={{
+                                '0%': '#1677ff',
+                                '100%': '#52c41a',
+                            }}
+                            trailColor="#f0f0f0"
+                            showInfo={false}
+                            size="small"
+                        />
+                        <Text type="secondary" style={{ fontSize: '12px', marginTop: '8px', display: 'block' }}>
+                            {progress}% định mức
+                        </Text>
                     </Card>
                 </Col>
             </Row>
 
-            {/* Invoice Modal */}
-            <Modal
-                title={null}
-                open={isInvoiceModalOpen}
-                closable={false}
-                onCancel={() => setIsInvoiceModalOpen(false)}
-                footer={[
-                    <Button key="close" size="large" onClick={() => setIsInvoiceModalOpen(false)} style={{ borderRadius: '8px' }}>
-                        Đóng
-                    </Button>
-                ]}
-                width={650}
-                centered
-                styles={{
-                    body: {
-                        padding: 0,
-                    },
-                    container: {
-                        borderRadius: 16,
-                        padding: 0,
-                    },
-                    footer: {
-                        padding: '12px 24px',
-                        margin: 0,
-                        borderTop: '1px solid #d9d9d9'
-                    }
-                }}
-            >
-                {invoiceDetail && (
-                    <div style={{ borderRadius: 16, overflow: 'hidden' }}>
-                        {/* Modal Header */}
-                        <div style={{ background: 'linear-gradient(135deg, #1677ff 0%, #0958d9 100%)', padding: '32px 24px', textAlign: 'center', }}>
-                            <Title level={3} style={{ color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '1px' }}>Hóa đơn điện tử</Title>
-                            <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: '14px' }}>Mã hóa đơn: {invoiceDetail.id}</Text>
+            <Row gutter={[24, 24]}>
+                {/* Left Column - Session Info & Charger */}
+                <Col span={24} lg={14}>
+                    {/* Session Information */}
+                    <Card
+                        title={
+                            <Space>
+                                <ClockCircleOutlined />
+                                <span>Thông tin phiên sạc</span>
+                            </Space>
+                        }
+                        className="shadow-sm"
+                        styles={{ body: { padding: '20px' } }}
+                        style={{ marginBottom: '24px', borderRadius: '12px' }}
+                    >
+                        <Descriptions column={1} size="small">
+                            <Descriptions.Item label="Mã phiên sạc">
+                                <Space>
+                                    <Text strong style={{ fontFamily: 'monospace' }}>{sessionDetail.id}</Text>
+                                    <Button
+                                        size="small"
+                                        type="text"
+                                        icon={<CopyOutlined />}
+                                        onClick={() => handleCopyId(sessionDetail.id, 'Mã phiên sạc')}
+                                    />
+                                </Space>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Thời gian bắt đầu">
+                                <Space>
+                                    <ClockCircleOutlined />
+                                    {formatDateTime(sessionDetail.startAt)}
+                                </Space>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Thời gian kết thúc">
+                                <Space>
+                                    <CheckCircleOutlined />
+                                    {sessionDetail.endAt ? formatDateTime(sessionDetail.endAt) : '-'}
+                                </Space>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Thời lượng">
+                                <Space>
+                                    <HistoryOutlined />
+                                    <Text strong>{sessionDetail.duration}</Text>
+                                </Space>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Ngày tạo">
+                                {formatDateTime(sessionDetail.createdAt)}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Cập nhật lần cuối">
+                                {formatDateTime(sessionDetail.updatedAt)}
+                            </Descriptions.Item>
+                        </Descriptions>
+                    </Card>
+
+                    {/* Charger Information */}
+                    <Card
+                        title={
+                            <Space>
+                                <ThunderboltOutlined />
+                                <span>Thông tin thiết bị sạc</span>
+                            </Space>
+                        }
+                        className="shadow-sm"
+                        styles={{ body: { padding: '20px' } }}
+                        style={{ borderRadius: '12px' }}
+                    >
+                        <Row gutter={[16, 16]}>
+                            <Col span={24}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                    <div>
+                                        <Title level={5} style={{ margin: '0 0 4px 0' }}>{sessionDetail.charger.displayName}</Title>
+                                        <Text type="secondary" style={{ fontSize: '12px' }}>Mã: {sessionDetail.charger.chargerCode}</Text>
+                                    </div>
+                                    <Badge
+                                        status={sessionDetail.charger.status === 'ONLINE' ? 'success' : 'error'}
+                                        text={sessionDetail.charger.status}
+                                    />
+                                </div>
+                                <Divider style={{ margin: '12px 0' }} />
+                                <Row gutter={[16, 16]}>
+                                    <Col span={12}>
+                                        <Text type="secondary" style={{ fontSize: '12px' }}>Công suất tối đa</Text>
+                                        <div><Text strong>{sessionDetail.charger.maxPowerW} W</Text></div>
+                                    </Col>
+                                    <Col span={12}>
+                                        <Text type="secondary" style={{ fontSize: '12px' }}>Đơn giá</Text>
+                                        <div><Text strong>{formatCurrency(sessionDetail.charger.pricePerKwh)}</Text></div>
+                                    </Col>
+                                </Row>
+                                <div style={{ marginTop: '12px' }}>
+                                    <Text type="secondary" style={{ fontSize: '12px' }}>ID Thiết bị</Text>
+                                    <Space>
+                                        <Text code style={{ fontSize: '12px' }}>{sessionDetail.charger.chargerId}</Text>
+                                        <Button
+                                            size="small"
+                                            type="text"
+                                            icon={<CopyOutlined />}
+                                            onClick={() => handleCopyId(sessionDetail.charger.chargerId, 'Charger ID')}
+                                        />
+                                    </Space>
+                                </div>
+                            </Col>
+                        </Row>
+                    </Card>
+
+                    {/* Station Information */}
+                    <Card
+                        title={
+                            <Space>
+                                <EnvironmentOutlined />
+                                <span>Thông tin trạm sạc</span>
+                            </Space>
+                        }
+                        className="shadow-sm"
+                        styles={{ body: { padding: '20px' } }}
+                        style={{ marginTop: '24px', borderRadius: '12px' }}
+                    >
+                        <Descriptions column={1} size="small">
+                            <Descriptions.Item label="Tên trạm">
+                                <Text strong>{sessionDetail.charger.station.stationName}</Text>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Địa chỉ">
+                                <Paragraph ellipsis={{ rows: 2 }} style={{ margin: 0 }}>
+                                    <EnvironmentOutlined /> {sessionDetail.charger.station.stationAddress}
+                                </Paragraph>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Tọa độ">
+                                <Space>
+                                    <GlobalOutlined />
+                                    <Text code>{sessionDetail.charger.station.lat.toFixed(6)}, {sessionDetail.charger.station.lng.toFixed(6)}</Text>
+                                </Space>
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Trạng thái">
+                                <Badge
+                                    status="success"
+                                    text={sessionDetail.charger.station.status}
+                                />
+                            </Descriptions.Item>
+                        </Descriptions>
+                    </Card>
+                </Col>
+
+                {/* Right Column - User, Invoice, Payment, Booking */}
+                <Col span={24} lg={10}>
+                    {/* User Information */}
+                    <Card
+                        title={
+                            <Space>
+                                <UserOutlined />
+                                <span>Thông tin khách hàng</span>
+                            </Space>
+                        }
+                        className="shadow-sm"
+                        styles={{ body: { padding: '20px' } }}
+                        style={{ borderRadius: '12px' }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
+                            <div style={{
+                                width: '64px',
+                                height: '64px',
+                                borderRadius: '16px',
+                                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#fff',
+                                fontSize: '28px'
+                            }}>
+                                <UserOutlined />
+                            </div>
+                            <div style={{ flex: 1 }}>
+                                <Title level={5} style={{ margin: '0 0 4px 0' }}>{sessionDetail.user.fullName}</Title>
+                                <Space>
+                                    <Tag color={sessionDetail.user.isVerified ? 'green' : 'default'}>
+                                        {sessionDetail.user.isVerified ? 'Đã xác minh' : 'Chưa xác minh'}
+                                    </Tag>
+                                    {sessionDetail.user.roles.includes('ADMIN') && (
+                                        <Tag color="gold">ADMIN</Tag>
+                                    )}
+                                </Space>
+                            </div>
                         </div>
 
-                        <div style={{ padding: '32px 40px' }}>
-                            <Row gutter={[24, 32]}>
-                                <Col span={12}>
-                                    <Space direction="vertical" size={2}>
-                                        <Text type="secondary" style={{ fontSize: '12px', textTransform: 'uppercase' }}>Khách hàng</Text>
-                                        <Text strong style={{ fontSize: '16px' }}>{invoiceDetail.user.fullName}</Text>
-                                        <Text type="secondary" style={{ fontSize: '13px' }}>{invoiceDetail.user.phone}</Text>
-                                    </Space>
-                                </Col>
-                                <Col span={12} style={{ textAlign: 'right' }}>
-                                    <Space direction="vertical" size={2}>
-                                        <Text type="secondary" style={{ fontSize: '12px', textTransform: 'uppercase' }}>Ngày xuất</Text>
-                                        <Text strong style={{ fontSize: '16px' }}>{new Date(invoiceDetail.createdAt).toLocaleDateString('vi-VN')}</Text>
-                                    </Space>
-                                </Col>
-                            </Row>
+                        <Divider style={{ margin: '16px 0' }} />
 
-                            <Divider style={{ margin: '24px 0' }} />
+                        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <MailOutlined style={{ color: '#8c8c8c', fontSize: '16px' }} />
+                                <Text>{sessionDetail.user.email}</Text>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <PhoneOutlined style={{ color: '#8c8c8c', fontSize: '16px' }} />
+                                <Text>{sessionDetail.user.phone}</Text>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <CarOutlined style={{ color: '#8c8c8c', fontSize: '16px' }} />
+                                <div>
+                                    <Text type="secondary" style={{ fontSize: '12px' }}>Vehicle Model ID</Text>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <Text code style={{ fontSize: '11px' }}>{sessionDetail.user.vehicleModelId}</Text>
+                                        <Button
+                                            size="small"
+                                            type="text"
+                                            icon={<CopyOutlined />}
+                                            onClick={() => handleCopyId(sessionDetail.user.vehicleModelId, 'Vehicle Model ID')}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </Space>
 
-                            <div style={{ padding: '24px', background: '#f8f9fa', borderRadius: '12px', textAlign: 'center', marginBottom: '32px' }}>
-                                <Text type="secondary" style={{ fontSize: '14px', marginBottom: '8px', display: 'block' }}>TỔNG TIỀN THANH TOÁN</Text>
-                                <Title level={1} style={{ margin: 0, color: '#1d39c4' }}>
-                                    {invoiceDetail.amount.toLocaleString('vi-VN')} <span style={{ fontSize: '18px' }}>{invoiceDetail.currency}</span>
+                        <Divider style={{ margin: '16px 0' }} />
+
+                        <div>
+                            <Text type="secondary" style={{ fontSize: '12px' }}>Lần đăng nhập cuối</Text>
+                            <div><Text strong>{formatDateTime(sessionDetail.user.lastLoginAt)}</Text></div>
+                        </div>
+                    </Card>
+
+                    {/* Invoice Information */}
+                    {sessionDetail.invoice && (
+                        <Card
+                            title={
+                                <Space>
+                                    <FileTextOutlined />
+                                    <span>Hóa đơn</span>
+                                </Space>
+                            }
+                            className="shadow-sm"
+                            styles={{ body: { padding: '20px' } }}
+                            style={{ marginTop: '24px', borderRadius: '12px', borderLeft: '4px solid #52c41a' }}
+                        >
+                            <div style={{ textAlign: 'center', padding: '16px', background: '#f6ffed', borderRadius: '8px', marginBottom: '16px' }}>
+                                <Text type="secondary" style={{ fontSize: '12px' }}>Tổng thanh toán</Text>
+                                <Title level={3} style={{ margin: '8px 0 0 0', color: '#52c41a' }}>
+                                    {formatCurrency(sessionDetail.invoice.amount)}
                                 </Title>
                             </div>
 
-                            <Space direction="vertical" size={16} style={{ width: '100%' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Text type="secondary">Mã phiên sạc</Text>
-                                    <Text strong style={{ fontFamily: 'monospace' }}>{invoiceDetail.sessionId}</Text>
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Text type="secondary">Phương tiện</Text>
-                                    <Text strong>{invoiceDetail.user.vehicleModelName || 'N/A'}</Text>
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Text type="secondary">Thời gian thanh toán</Text>
-                                    {invoiceDetail.paidAt ? (
-                                        <Text strong>{new Date(invoiceDetail.paidAt).toLocaleString('vi-VN')}</Text>
-                                    ) : (
-                                        <Tag color="orange">Chờ thanh toán</Tag>
-                                    )}
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Text type="secondary">Trạng thái</Text>
-                                    <Tag color={invoiceDetail.status === 'PAID' ? 'green' : 'blue'} style={{ padding: '2px 12px', borderRadius: '4px', fontWeight: 'bold' }}>
-                                        {invoiceDetail.status === 'PAID' ? 'ĐÃ QUYẾT TOÁN' : 'ĐANG XỬ LÝ'}
+                            <Descriptions column={1} size="small">
+                                <Descriptions.Item label="Mã hóa đơn">
+                                    <Space>
+                                        <Text code style={{ fontSize: '11px' }}>{sessionDetail.invoice.invoiceId}</Text>
+                                        <Button
+                                            size="small"
+                                            type="text"
+                                            icon={<CopyOutlined />}
+                                            onClick={() => handleCopyId(sessionDetail.invoice?.invoiceId || '', 'Invoice ID')}
+                                        />
+                                    </Space>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Trạng thái">
+                                    <Tag color={sessionDetail.invoice.status === 'PAID' ? 'green' : 'blue'}>
+                                        {sessionDetail.invoice.status === 'PAID' ? 'ĐÃ THANH TOÁN' : sessionDetail.invoice.status}
                                     </Tag>
-                                </div>
-                            </Space>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Ngày thanh toán">
+                                    {sessionDetail.invoice.paidAt ? formatDateTime(sessionDetail.invoice.paidAt) : '-'}
+                                </Descriptions.Item>
+                            </Descriptions>
+                        </Card>
+                    )}
 
-                            <div style={{ marginTop: '40px', textAlign: 'center', borderTop: '1px dashed #d9d9d9', paddingTop: 12 }}>
-                                <Text type="secondary" style={{ fontSize: '12px', fontStyle: 'italic' }}>Gửi thông báo tới người dùng tại đây.</Text>
-                                <Button
-                                    size='small'
-                                    style={{
-                                        marginLeft: '8px',
-                                        border: 'none',
-                                        boxShadow: 'none',
-                                        padding: 0,
-                                        fontSize: 12,
-                                        color: '#1677ff'
-                                    }}>
-                                    Gửi thông báo
-                                </Button>
+                    {/* Payment Information */}
+                    {sessionDetail.payment && (
+                        <Card
+                            title={
+                                <Space>
+                                    <CreditCardOutlined />
+                                    <span>Thanh toán</span>
+                                </Space>
+                            }
+                            className="shadow-sm"
+                            styles={{ body: { padding: '20px' } }}
+                            style={{ marginTop: '16px', borderRadius: '12px' }}
+                        >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                <div>
+                                    <Text strong style={{ fontSize: '16px' }}>{sessionDetail.payment.paymentMethod}</Text>
+                                    <div><Text type="secondary" style={{ fontSize: '12px' }}>Phương thức thanh toán</Text></div>
+                                </div>
+                                <Tag color={sessionDetail.payment.paymentStatus === 'SUCCESS' ? 'green' : 'red'} style={{ margin: 0, fontWeight: 600 }}>
+                                    {sessionDetail.payment.paymentStatus}
+                                </Tag>
                             </div>
-                        </div>
-                    </div>
-                )}
-            </Modal>
+
+                            <Descriptions column={1} size="small">
+                                <Descriptions.Item label="Số tiền">
+                                    <Text strong>{formatCurrency(sessionDetail.payment.amount)}</Text>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Mã GD">
+                                    <Text code style={{ fontSize: '11px' }}>{sessionDetail.payment.providerTransactionId}</Text>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Ngày GD">
+                                    {formatDateTime(sessionDetail.payment.transactionDate)}
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Mô tả">
+                                    <Text type="secondary" style={{ fontSize: '12px' }}>{sessionDetail.payment.description}</Text>
+                                </Descriptions.Item>
+                            </Descriptions>
+                        </Card>
+                    )}
+
+                    {/* Booking Information */}
+                    {sessionDetail.booking && (
+                        <Card
+                            title={
+                                <Space>
+                                    <ClockCircleOutlined />
+                                    <span>Đặt chỗ</span>
+                                </Space>
+                            }
+                            className="shadow-sm"
+                            styles={{ body: { padding: '20px' } }}
+                            style={{ marginTop: '16px', borderRadius: '12px' }}
+                        >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                <div>
+                                    <Text strong style={{ fontSize: '16px' }}>{sessionDetail.booking.bookingCode}</Text>
+                                    <div><Text type="secondary" style={{ fontSize: '12px' }}>Mã đặt chỗ</Text></div>
+                                </div>
+                                <Tag color={sessionDetail.booking.status === 'Completed' ? 'green' : 'blue'} style={{ margin: 0, fontWeight: 600 }}>
+                                    {sessionDetail.booking.status}
+                                </Tag>
+                            </div>
+
+                            <Descriptions column={1} size="small">
+                                <Descriptions.Item label="Phí đặt chỗ">
+                                    <Text strong>{formatCurrency(sessionDetail.booking.bookingFee)}</Text>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Khoảng cách">
+                                    <Text strong>{sessionDetail.booking.distanceKm.toFixed(2)} km</Text>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Thời gian bắt đầu">
+                                    {formatDateTime(sessionDetail.booking.startTime)}
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Hết hạn">
+                                    {formatDateTime(sessionDetail.booking.expiryTime)}
+                                </Descriptions.Item>
+                            </Descriptions>
+                        </Card>
+                    )}
+                </Col>
+            </Row>
         </div>
     )
 }

@@ -1,7 +1,7 @@
 import callApi from "@/apis/handleApi";
 import { API_ROUTES } from "@/constants/api-routes";
 import type { PaginatedResponse } from "@/types/types";
-import type { ActiveSession, ChargingSessionStatus, SessionDetail } from "../types/chargingSessions";
+import type { ActiveSession, SessionDetail } from "../types/chargingSessions";
 
 export const getListChargingSessions = async (params: any) => {
     // API_ROUTES doesn't have an exact matching GET_ALL right now, but we can use the same pattern.

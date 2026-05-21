@@ -2,11 +2,9 @@ import { Card, Col, Row, Typography } from 'antd';
 import {
     PlayCircleOutlined,
     PauseCircleOutlined,
-    StopOutlined,
     CheckCircleOutlined,
     CloseCircleOutlined,
     FileTextOutlined,
-    HistoryOutlined
 } from '@ant-design/icons';
 import { CHARGING_SESSION_STATUS_MAP, type ChargingSessionStatus } from '../types/chargingSessions';
 
@@ -23,7 +21,7 @@ const getIconForStatus = (status: ChargingSessionStatus) => {
         case 'PAUSED': return <PauseCircleOutlined />;
         // case 'STOPPED': return <StopOutlined />;
         case 'BILLED': return <CheckCircleOutlined />;
-        case 'COMPLETED': return <CheckCircleOutlined />;
+        case 'COMPLETE': return <CheckCircleOutlined />;
         case 'FAILED': return <CloseCircleOutlined />;
         // case 'CANCALLED': return <HistoryOutlined />;
         default: return <FileTextOutlined />;

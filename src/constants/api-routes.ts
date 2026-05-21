@@ -112,7 +112,11 @@ export const API_ROUTES = {
       DETAILS: (id: string) => `${BASE_URL}/admin/invoices/${id}`,
     },
     NOTIFICATIONS: {
+      GET_ALL: `${BASE_URL}/admin/notifications`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
       CREATE: `${BASE_URL}/admin/notifications`,
+      UPDATE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
+      DELETE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
     },
   },
 };

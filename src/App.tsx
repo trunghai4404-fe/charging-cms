@@ -11,6 +11,9 @@ import ChargerPage from '@/features/chargers/pages/charger';
 import ChargingSessionsPage from '@/features/chargingSessions/pages/ChargingSessionsPage';
 import ChargingSessionDetail from '@/features/chargingSessions/pages/ChargingSessionDetail';
 import UsersPage from '@/features/users/UsersPage';
+import NotificationsPage from '@/features/notifications/NotificationsPage';
+import InvoicePage from '@/features/invoices/pages/invoice';
+import InvoiceDetailPage from '@/features/invoices/pages/InvoiceDetailPage';
 
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
@@ -21,7 +24,7 @@ function App() {
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
           colorPrimary: "#2563EB",
-          fontFamily: '"Nunito Sans", system-ui, sans-serif',
+          fontFamily: '"Nunito", "Nunito Sans", system-ui, sans-serif',
           colorBorder: isDarkMode ? "#303030" : "#E9ECEF",
           colorBgLayout: isDarkMode ? "#141414" : "#F4F7F9",
           borderRadius: 8,
@@ -61,9 +64,10 @@ function App() {
             <Route path="sessions" element={<ChargingSessionsPage />} />
             <Route path="sessions/view/:id" element={<ChargingSessionDetail />} />
             <Route path="users" element={<UsersPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="wallets" element={<div>Giao dịch (Placeholder)</div>} />
-            <Route path="invoices" element={<div>Hóa đơn (Placeholder)</div>} />
-            <Route path="notifications" element={<div>Thông báo (Placeholder)</div>} />
+            <Route path="invoices" element={<InvoicePage />} />
+            <Route path="invoices/view/:id" element={<InvoiceDetailPage />} />
           </Route>
 
           {/* Catch all route */}
