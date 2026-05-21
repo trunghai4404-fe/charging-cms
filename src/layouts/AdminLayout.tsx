@@ -3,15 +3,36 @@ import { Outlet, Navigate } from 'react-router-dom';
 import AppSidebar from '../components/layout/AppSidebar';
 import AppHeader from '../components/layout/AppHeader';
 import AppFooter from '../components/layout/AppFooter';
-import { useAppSelector } from '../redux/hooks';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { updateUser } from '../redux/slices/authSlice';
+import callApi from '../apis/handleApi';
+import { API_ROUTES } from '../constants/api-routes';
 
 const { Content } = Layout;
 
 const AdminLayout = () => {
+  const dispatch = useAppDispatch();
   const { isAuthenticated } = useAppSelector((state) => state.auth);
   const {
-    token: { colorBgContainer },
+    token: { colorBgLayout },
   } = theme.useToken();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      const fetchProfile = async () => {
+        try {
+          const res: any = await callApi(API_ROUTES.USERS.ME, undefined, 'get');
+          if (res.success && res.data) {
+            dispatch(updateUser(res.data));
+          }
+        } catch (error) {
+          console.error('Failed to sync user profile:', error);
+        }
+      };
+      fetchProfile();
+    }
+  }, [isAuthenticated, dispatch]);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -25,7 +46,7 @@ const AdminLayout = () => {
         <Content
           style={{
             minHeight: 280,
-            background: colorBgContainer,
+            background: colorBgLayout,
             padding: 16
           }}
         >

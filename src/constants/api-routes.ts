@@ -165,6 +165,18 @@ export const API_ROUTES = {
         DETAILS: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}`,
         CANCEL: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}/cancel`,
       }
+    },
+    ANALYTICS: {
+      DASHBOARD: `${BASE_URL}/admin/analytics/dashboard`,
+      REVENUE_TREND: `${BASE_URL}/admin/analytics/financial/revenue-trend`,
+      WALLET_TOPUPS: `${BASE_URL}/admin/analytics/financial/wallet-topups`,
+      STATION_PERFORMANCE: `${BASE_URL}/admin/analytics/operations/station-performance`,
+      CHARGER_UTILIZATION: `${BASE_URL}/admin/analytics/operations/charger-utilization`,
+      TIME_SERIES: `${BASE_URL}/admin/analytics/operations/time-series`,
+      BOOKINGS: `${BASE_URL}/admin/analytics/bookings`,
+      USER_GROWTH: `${BASE_URL}/admin/analytics/customers/user-growth`,
+      MEMBERSHIP_DISTRIBUTION: `${BASE_URL}/admin/analytics/customers/membership-distribution`,
+      VOUCHER_PERFORMANCE: `${BASE_URL}/admin/analytics/marketing/voucher-performance`,
     }
   },
 };

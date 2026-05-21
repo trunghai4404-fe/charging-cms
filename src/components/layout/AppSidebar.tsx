@@ -9,6 +9,7 @@ import {
   RightOutlined,
   LeftOutlined,
   GiftOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -60,6 +61,11 @@ const AppSidebar = () => {
       key: '/loyalty',
       icon: <GiftOutlined />,
       label: 'Loyalty & Voucher',
+    },
+    {
+      key: '/analytics',
+      icon: <BarChartOutlined />,
+      label: 'Báo cáo & Thống kê',
     },
   ];
 

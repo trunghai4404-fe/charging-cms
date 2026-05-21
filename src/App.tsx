@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider, theme } from 'antd';
+import { useEffect } from 'react';
 import { useAppSelector } from './redux/hooks';
 import AdminLayout from './layouts/AdminLayout';
 import Login from './features/auth/Login';
@@ -15,9 +16,20 @@ import NotificationsPage from '@/features/notifications/NotificationsPage';
 import InvoicePage from '@/features/invoices/pages/invoice';
 import InvoiceDetailPage from '@/features/invoices/pages/InvoiceDetailPage';
 import LoyaltyPage from '@/features/loyalty/pages/LoyaltyPage';
+import AnalyticsPage from '@/features/analytics/pages/AnalyticsPage';
 
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
 
   return (
     <ConfigProvider
@@ -69,6 +81,7 @@ function App() {
             <Route path="invoices" element={<InvoicePage />} />
             <Route path="invoices/view/:id" element={<InvoiceDetailPage />} />
             <Route path="loyalty" element={<LoyaltyPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
           </Route>
 
           {/* Catch all route */}
