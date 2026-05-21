@@ -14,6 +14,7 @@ import UsersPage from '@/features/users/UsersPage';
 import NotificationsPage from '@/features/notifications/NotificationsPage';
 import InvoicePage from '@/features/invoices/pages/invoice';
 import InvoiceDetailPage from '@/features/invoices/pages/InvoiceDetailPage';
+import LoyaltyPage from '@/features/loyalty/pages/LoyaltyPage';
 
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
@@ -65,9 +66,9 @@ function App() {
             <Route path="sessions/view/:id" element={<ChargingSessionDetail />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
-            <Route path="wallets" element={<div>Giao dịch (Placeholder)</div>} />
             <Route path="invoices" element={<InvoicePage />} />
             <Route path="invoices/view/:id" element={<InvoiceDetailPage />} />
+            <Route path="loyalty" element={<LoyaltyPage />} />
           </Route>
 
           {/* Catch all route */}

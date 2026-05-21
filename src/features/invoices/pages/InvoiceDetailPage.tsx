@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Divider, message, Badge, Descriptions, Avatar } from 'antd';
+import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Divider, message, Avatar } from 'antd';
 import {
     ArrowLeftOutlined,
     PrinterOutlined,
@@ -14,9 +14,6 @@ import {
     CheckCircleOutlined,
     CloseCircleOutlined,
     CreditCardOutlined,
-    FileTextOutlined,
-    CalendarOutlined,
-    GlobalOutlined,
     InfoCircleOutlined,
     BookOutlined
 } from '@ant-design/icons';
@@ -24,7 +21,7 @@ import dayjs from 'dayjs';
 import { getInvoiceById } from '../services/invoice.services';
 import type { InvoiceDetailResponse } from '../types/invoices';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 export default function InvoiceDetailPage() {
     const { id } = useParams<{ id: string }>();

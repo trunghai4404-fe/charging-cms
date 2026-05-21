@@ -1,4 +1,4 @@
-import { Drawer, Form, Input, Select, Spin, Tag, InputNumber, Button, Space } from 'antd';
+import { Drawer, Form, Input, Select, Spin, InputNumber, Button, Space } from 'antd';
 import type { Charger, ChargerStatus } from '@/features/chargers/types/chargers';
 import { CHARGER_STATUS_MAP } from '@/features/chargers/types/chargers';
 import { useEffect } from 'react';
@@ -49,8 +49,8 @@ export const DrawerCharger = ({
         setEditingCharger(null);
     };
 
-    const currentStatus = form.getFieldValue('status') as ChargerStatus || editingCharger?.status;
-    const statusInfo = currentStatus ? CHARGER_STATUS_MAP[currentStatus] : null;
+    // const currentStatus = form.getFieldValue('status') as ChargerStatus || editingCharger?.status;
+    // const statusInfo = currentStatus ? CHARGER_STATUS_MAP[currentStatus] : null;
 
     return (
         <Drawer

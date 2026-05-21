@@ -6,9 +6,9 @@ import {
   UserOutlined,
   FileTextOutlined,
   BellOutlined,
-  WalletOutlined,
   RightOutlined,
   LeftOutlined,
+  GiftOutlined,
 } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -47,11 +47,6 @@ const AppSidebar = () => {
       label: 'Người dùng',
     },
     {
-      key: '/wallets',
-      icon: <WalletOutlined />,
-      label: 'Giao dịch',
-    },
-    {
       key: '/invoices',
       icon: <FileTextOutlined />,
       label: 'Hóa đơn',
@@ -60,6 +55,11 @@ const AppSidebar = () => {
       key: '/notifications',
       icon: <BellOutlined />,
       label: 'Thông báo',
+    },
+    {
+      key: '/loyalty',
+      icon: <GiftOutlined />,
+      label: 'Loyalty & Voucher',
     },
   ];
 

@@ -118,5 +118,53 @@ export const API_ROUTES = {
       UPDATE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
       DELETE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
     },
+    LOYALTY: {
+      MEMBERSHIP_TIERS: {
+        GET_ALL: `${BASE_URL}/admin/membership-tiers`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+        CREATE: `${BASE_URL}/admin/membership-tiers`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+      },
+      USER_MEMBERSHIPS: {
+        GET_ALL: `${BASE_URL}/admin/user-memberships`,
+        CREATE: `${BASE_URL}/admin/user-memberships`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/user-memberships/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/user-memberships/${id}`,
+      },
+      POINTS: {
+        ADJUST: `${BASE_URL}/admin/points/adjust`,
+        TRANSACTIONS: `${BASE_URL}/admin/point-transactions`,
+      },
+      VOUCHER_TEMPLATES: {
+        GET_ALL: `${BASE_URL}/admin/voucher-templates`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+        CREATE: `${BASE_URL}/admin/voucher-templates`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+      },
+      USER_VOUCHERS: {
+        GET_ALL: `${BASE_URL}/admin/user-vouchers`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+        CREATE: `${BASE_URL}/admin/user-vouchers`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+      },
+      VOUCHER_EXCHANGE_OPTIONS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-exchange-options`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+        CREATE: `${BASE_URL}/admin/voucher-exchange-options`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+      },
+      VOUCHER_REDEMPTIONS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-redemptions`,
+      },
+      VOUCHER_CAMPAIGNS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-campaigns`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}`,
+        CANCEL: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}/cancel`,
+      }
+    }
   },
 };

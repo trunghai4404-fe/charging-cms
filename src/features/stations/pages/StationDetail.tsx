@@ -1,11 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, Descriptions, Spin, message, Row, Col, Button, Tag, Table, Statistic, Divider, Space, theme } from 'antd';
-import { ArrowLeftOutlined, ThunderboltOutlined, EnvironmentOutlined, CalendarOutlined, CompassOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Card, Descriptions, Spin, message, Row, Col, Button, Tag, Table, Statistic, Space, theme } from 'antd';
+import { ArrowLeftOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { STATION_STATUS_MAP, type Station } from '@/features/stations/types/station';
 import { getStationById } from '@/features/stations/services/station.services';
 import { getListChargers } from '@/features/chargers/services/charger.services';
-import { CHARGER_STATUS_MAP, type Charger } from '@/features/chargers/types/chargers';
+import { CHARGER_STATUS_MAP, type Charger, type ChargerStatus } from '@/features/chargers/types/chargers';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -24,7 +24,6 @@ const StationDetail = () => {
     const [station, setStation] = useState<Station | null>(null);
     const [chargers, setChargers] = useState<Charger[]>([]);
     const [loading, setLoading] = useState(true);
-    const [loadingChargers, setLoadingChargers] = useState(false);
     const mapRef = useRef<HTMLDivElement>(null);
     const mapInstanceRef = useRef<L.Map | null>(null);
 
@@ -138,7 +137,7 @@ const StationDetail = () => {
             title: 'Trạng thái',
             dataIndex: 'status',
             key: 'status',
-            render: (status: string) => {
+            render: (status: ChargerStatus) => {
                 return <Tag color={CHARGER_STATUS_MAP[status].color}>{CHARGER_STATUS_MAP[status].text}</Tag>;
             },
         },

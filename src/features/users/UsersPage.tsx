@@ -27,15 +27,13 @@ const UsersPage = () => {
     const [selectedUser, setSelectedUser] = useState<UserDetail | null>(null);
     const [formLoading, setFormLoading] = useState(false);
 
-    const PAGE_SIZE = 20;
-
     // Fetch users
     const fetchUsers = async () => {
         setLoading(true);
         try {
             const params: UserQueryParams = {
                 page,
-                pageSize: PAGE_SIZE,
+                pageSize: pageSize,
                 search: search || undefined,
                 isActive: isActive !== undefined ? isActive : undefined,
                 isVerified: isVerified !== undefined ? isVerified : undefined,
@@ -53,7 +51,7 @@ const UsersPage = () => {
 
     useEffect(() => {
         fetchUsers();
-    }, [page, search, isActive, isVerified]);
+    }, [page, pageSize, search, isActive, isVerified]);
 
     // Handlers
     const handleSearch = (value: string) => {
@@ -277,7 +275,7 @@ const UsersPage = () => {
                 loading={loading}
                 pagination={{
                     current: page,
-                    pageSize: PAGE_SIZE,
+                    pageSize: pageSize,
                     total: total,
                     showSizeChanger: true,
                     showQuickJumper: true,

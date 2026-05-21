@@ -1,5 +1,5 @@
-import { Layout, Button, Dropdown, type MenuProps, Avatar, Switch, theme } from 'antd';
-import { MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined, LogoutOutlined, SunOutlined, MoonOutlined } from '@ant-design/icons';
+import { Layout, Dropdown, type MenuProps, Avatar, Switch, theme } from 'antd';
+import { LogoutOutlined, SunOutlined, MoonOutlined, UserOutlined } from '@ant-design/icons';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { logOut } from '../../redux/slices/authSlice';
 import { toggleTheme } from '../../redux/slices/themeSlice';

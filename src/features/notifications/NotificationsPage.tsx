@@ -235,7 +235,7 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
                                         }
                                     }
                                 },
-                                onSelectAll: (selected, selectedRows, changeRows) => {
+                                onSelectAll: (selected, changeRows) => {
                                     if (mode === 'multiple') {
                                         if (selected) {
                                             const toAdd = changeRows.filter(c => !tempSelected.some(u => u.id === c.id));
@@ -319,12 +319,12 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
 // ==========================================
 const NotificationsPage = () => {
     const [form] = Form.useForm();
-    
+
     // Receiver Target Types
     const [targetType, setTargetType] = useState<'all' | 'single' | 'group'>('all');
     const [selectedSingleUser, setSelectedSingleUser] = useState<UserDetail | null>(null);
     const [selectedGroupUsers, setSelectedGroupUsers] = useState<UserDetail[]>([]);
-    
+
     // Scheduling states
     const [isScheduled, setIsScheduled] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<Dayjs | null>(null);

@@ -66,7 +66,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ lat, lng, onLoca
         }
     };
 
-    const handleWardChange = (value: number, option: any) => {
+    const handleWardChange = (_value: number, option: any) => {
         setSelectedWard(option);
     };
 
@@ -162,7 +162,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ lat, lng, onLoca
         setSearchTimeout(timeoutId);
     };
 
-    const handleSelect = (value: string, option: any) => {
+    const handleSelect = (_value: string, option: any) => {
         updateMarkerAndMap(option.lat, option.lng);
         onLocationSelect(option.lat, option.lng, option.value);
     };

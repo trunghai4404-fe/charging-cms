@@ -7,8 +7,6 @@ import type { ActiveSession, ChargingSessionStatus, SessionStats } from '../type
 import { CHARGING_SESSION_STATUS_MAP, INITIAL_SESSION_STATS } from '../types/chargingSessions';
 import SessionStatCards from '../components/SessionStatCards';
 import { RealtimeSessionDetail } from '../components/RealtimeSessionDetail';
-import { getChargerById } from '@/features/chargers/services/charger.services';
-import type { Charger } from '@/features/chargers/types/chargers';
 
 const { Title } = Typography;
 
@@ -19,7 +17,6 @@ export default function ChargingSessionsPage() {
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [selectedSession, setSelectedSession] = useState<ActiveSession | null>(null);
-    const [charger, setCharger] = useState<Charger | null>(null);
     const [openDrawer, setOpenDrawer] = useState(false);
 
     const [stats, setStats] = useState<SessionStats>(INITIAL_SESSION_STATS);
@@ -65,31 +62,11 @@ export default function ChargingSessionsPage() {
         }
     };
 
-    const getCharger = async (id: string) => {
-        try {
-            const res = await getChargerById(id)
-
-            if (res.success) {
-                const items = res.data;
-                setCharger(items);
-            }
-        } catch (error) {
-            console.error('Failed to load chargers', error);
-        }
-    };
-
     useEffect(() => {
         loadSessions();
-        // Option to refresh every 30s as per CMS integration guide
         const interval = setInterval(loadSessions, 30000);
         return () => clearInterval(interval);
     }, [page]);
-
-    useEffect(() => {
-        if (selectedSession) {
-            getCharger(selectedSession.chargerId);
-        }
-    }, [selectedSession]);
 
     const handleViewDetail = (session: ActiveSession) => {
         setSelectedSession(session);

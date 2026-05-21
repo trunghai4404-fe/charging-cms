@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, Button, Table, Popconfirm, Space, message, Tag, Input, Select, Drawer, Form, InputNumber, Modal, Tooltip, Typography } from 'antd';
+import { Card, Button, Table, Space, message, Tag, Form, Modal, Tooltip, Typography } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { STATION_STATUS_MAP, type Station, type Status } from '@/features/stations/types/station';
@@ -14,7 +14,6 @@ const StationsPage = () => {
     const navigate = useNavigate();
     const [stations, setStations] = useState<Station[]>([]);
     const [openDrawer, setOpenDrawer] = useState(false);
-    const [openModal, setOpenModal] = useState(false);
     const [editingStation, setEditingStation] = useState<Station | null>(null);
     const [updating, setUpdating] = useState(false);
     const [form] = Form.useForm();

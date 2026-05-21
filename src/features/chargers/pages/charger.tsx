@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Card, Button, Table, Popconfirm, Space, message, Tag, Input, Select, Drawer, Form, InputNumber, Modal, Tooltip, Typography } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, QuestionCircleOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { Card, Button, Table, Space, message, Tag, Form, Modal } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import callApi from '@/apis/handleApi';
 import { API_ROUTES } from '@/constants/api-routes';
 import { useDebounce } from '@/hooks/useDebounceSearch';
@@ -13,10 +12,8 @@ import StatCards from '@/features/chargers/components/StatCards';
 import { getListStation } from '@/features/stations/services/station.services';
 
 const ChargerPage = () => {
-    const navigate = useNavigate();
     const [chargers, setChargers] = useState<Charger[]>([]);
     const [openDrawer, setOpenDrawer] = useState(false);
-    const [openModal, setOpenModal] = useState(false);
     const [editingCharger, setEditingCharger] = useState<Charger | null>(null);
     const [selectStation, setSelectStation] = useState('');
     const [updating, setUpdating] = useState(false);
