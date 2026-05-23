@@ -13,7 +13,7 @@ const { Content } = Layout;
 
 const AdminLayout = () => {
   const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
   const {
     token: { colorBgLayout },
   } = theme.useToken();
@@ -35,6 +35,13 @@ const AdminLayout = () => {
   }, [isAuthenticated, dispatch]);
 
   if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Chặn USER role: không được dùng CMS
+  const userRoles = user?.roles ?? [];
+  const isCmsAllowed = userRoles.includes('ADMIN') || userRoles.includes('OPERATOR');
+  if (!isCmsAllowed) {
     return <Navigate to="/login" replace />;
   }
 

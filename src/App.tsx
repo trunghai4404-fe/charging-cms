@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useAppSelector } from './redux/hooks';
 import AdminLayout from './layouts/AdminLayout';
 import Login from './features/auth/Login';
+import UnauthorizedPage from './features/auth/UnauthorizedPage';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 import Dashboard from './features/dashboard/Dashboard';
 import StationsPage from './features/stations/pages/Stations';
 import StationDetail from './features/stations/pages/StationDetail';
@@ -21,6 +23,10 @@ import LoyaltyPage from '@/features/loyalty/pages/LoyaltyPage';
 import AnalyticsPage from '@/features/analytics/pages/AnalyticsPage';
 import PricingPage from '@/features/pricing/pages/PricingPage';
 
+// Roles
+const ADMIN_ONLY = ['ADMIN'];
+const ADMIN_AND_OPERATOR = ['ADMIN', 'OPERATOR'];
+
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
 
@@ -29,7 +35,6 @@ function App() {
       document.documentElement.setAttribute('data-theme', 'dark');
       document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.classList.remove('dark');
     }
@@ -71,27 +76,62 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
           <Route path="/" element={<AdminLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="stations" element={<StationsPage />} />
-            <Route path="stations/view/:id" element={<StationDetail />} />
-            <Route path="chargers" element={<ChargerPage />} />
-            <Route path="sessions" element={<ChargingSessionsPage />} />
-            <Route path="sessions/view/:id" element={<ChargingSessionDetail />} />
-            <Route path="users" element={<UsersPage />} />
-            <Route path="profile" element={<ProfilePage />} />
-            <Route path="vehicles" element={<VehiclesPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
-            <Route path="invoices" element={<InvoicePage />} />
-            <Route path="invoices/view/:id" element={<InvoiceDetailPage />} />
-            <Route path="loyalty" element={<LoyaltyPage />} />
-            <Route path="analytics" element={<AnalyticsPage />} />
-            <Route path="pricing" element={<PricingPage />} />
+
+            {/* ADMIN + OPERATOR */}
+            <Route path="dashboard" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><Dashboard /></ProtectedRoute>
+            } />
+            <Route path="stations" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><StationsPage /></ProtectedRoute>
+            } />
+            <Route path="stations/view/:id" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><StationDetail /></ProtectedRoute>
+            } />
+            <Route path="chargers" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><ChargerPage /></ProtectedRoute>
+            } />
+            <Route path="sessions" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><ChargingSessionsPage /></ProtectedRoute>
+            } />
+            <Route path="sessions/view/:id" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><ChargingSessionDetail /></ProtectedRoute>
+            } />
+            <Route path="vehicles" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><VehiclesPage /></ProtectedRoute>
+            } />
+            <Route path="pricing" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><PricingPage /></ProtectedRoute>
+            } />
+
+            {/* ADMIN ONLY */}
+            <Route path="users" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><UsersPage /></ProtectedRoute>
+            } />
+            <Route path="profile" element={
+              <ProtectedRoute allowedRoles={ADMIN_AND_OPERATOR}><ProfilePage /></ProtectedRoute>
+            } />
+            <Route path="notifications" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><NotificationsPage /></ProtectedRoute>
+            } />
+            <Route path="invoices" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><InvoicePage /></ProtectedRoute>
+            } />
+            <Route path="invoices/view/:id" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><InvoiceDetailPage /></ProtectedRoute>
+            } />
+            <Route path="loyalty" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><LoyaltyPage /></ProtectedRoute>
+            } />
+            <Route path="analytics" element={
+              <ProtectedRoute allowedRoles={ADMIN_ONLY}><AnalyticsPage /></ProtectedRoute>
+            } />
           </Route>
 
-          {/* Catch all route */}
+          {/* Catch all */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Router>
