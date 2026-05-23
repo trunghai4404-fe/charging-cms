@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, Row, Col, Typography, Spin, Tag, Descriptions } from 'antd';
 import { useChargingTelemetry } from '../hooks/useChargingTelemetry';
+import { useAppSelector } from '@/redux/hooks';
 import type { TelemetryData } from '../types/chargingSessions';
 import { CHARGING_SESSION_STATUS_MAP } from '../types/chargingSessions';
 
@@ -26,6 +27,7 @@ const MAX_DATA_POINTS = 30;
 
 export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps) => {
   const { telemetry, connectionState } = useChargingTelemetry({ sessionId });
+  const { isDarkMode } = useAppSelector((state) => state.theme);
   const [chartData, setChartData] = useState<TelemetryData[]>([]);
 
   useEffect(() => {
@@ -68,7 +70,15 @@ export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps)
         {connectionTag}
       </div>
 
-      <Card title="Thông số hiện tại" bordered={false}>
+      <Card
+        title="Thông số hiện tại"
+        bordered={false}
+        style={{
+          background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+          border: isDarkMode ? '1px solid #303030' : 'none',
+          borderRadius: '12px'
+        }}
+      >
         {!telemetry && connectionState !== 'disconnected' ? (
           <div style={{ textAlign: 'center', padding: '40px' }}>
             <Spin tip="Đang chờ dữ liệu Telemetry..." size="large" />
@@ -83,17 +93,17 @@ export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps)
             <Descriptions.Item label="Trạng thái">{getStatusTag(telemetry.state)}</Descriptions.Item>
             <Descriptions.Item label="Chi phí hiện tại">
               <Text strong style={{ color: '#1677ff', fontSize: '16px' }}>
-                {telemetry.cost.toLocaleString('vi-VN')} VNĐ
+                {telemetry.cost?.toLocaleString('vi-VN') ?? '0'} VNĐ
               </Text>
             </Descriptions.Item>
             <Descriptions.Item label="Điện áp (V)">{telemetry.voltage?.toFixed(2) || 'N/A'}</Descriptions.Item>
             <Descriptions.Item label="Dòng điện (A)">{telemetry.current?.toFixed(2) || 'N/A'}</Descriptions.Item>
             <Descriptions.Item label="Công suất (W)">{telemetry.powerW?.toFixed(2) || 'N/A'}</Descriptions.Item>
             <Descriptions.Item label="Điện năng tiêu thụ (kWh)">
-              <Text strong color="success">{telemetry.energyKwh.toFixed(4)}</Text>
+              <Text strong type="success">{telemetry.energyKwh?.toFixed(4) ?? '0.0000'}</Text>
             </Descriptions.Item>
             <Descriptions.Item label="Cập nhật lần cuối" span={2}>
-              {new Date(telemetry.timestamp).toLocaleString('vi-VN')}
+              {telemetry.timestamp ? new Date(telemetry.timestamp).toLocaleString('vi-VN') : '—'}
             </Descriptions.Item>
           </Descriptions>
         )}
@@ -101,11 +111,19 @@ export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps)
 
       <Row gutter={[24, 24]}>
         <Col span={24} lg={12}>
-          <Card title="Biểu đồ Công suất (W)" bordered={false}>
+          <Card
+            title="Biểu đồ Công suất (W)"
+            bordered={false}
+            style={{
+              background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+              border: isDarkMode ? '1px solid #303030' : 'none',
+              borderRadius: '12px'
+            }}
+          >
             <div style={{ height: 300, width: '100%' }}>
               <ResponsiveContainer>
                 <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? '#303030' : '#e8e8e8'} />
                   <XAxis
                     dataKey="timestamp"
                     tickFormatter={formatTime}
@@ -132,11 +150,19 @@ export const RealtimeSessionDetail = ({ sessionId }: RealtimeSessionDetailProps)
         </Col>
 
         <Col span={24} lg={12}>
-          <Card title="Biểu đồ Điện áp & Dòng điện" bordered={false}>
+          <Card
+            title="Biểu đồ Điện áp & Dòng điện"
+            bordered={false}
+            style={{
+              background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+              border: isDarkMode ? '1px solid #303030' : 'none',
+              borderRadius: '12px'
+            }}
+          >
             <div style={{ height: 300, width: '100%' }}>
               <ResponsiveContainer>
                 <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? '#303030' : '#e8e8e8'} />
                   <XAxis
                     dataKey="timestamp"
                     tickFormatter={formatTime}

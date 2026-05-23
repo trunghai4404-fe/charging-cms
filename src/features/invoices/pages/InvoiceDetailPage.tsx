@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Divider, message, Avatar } from 'antd';
+import { useAppSelector } from '@/redux/hooks';
 import {
     ArrowLeftOutlined,
     PrinterOutlined,
@@ -26,6 +27,7 @@ const { Title, Text } = Typography;
 export default function InvoiceDetailPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const [invoice, setInvoice] = useState<InvoiceDetailResponse | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -209,8 +211,9 @@ export default function InvoiceDetailPage() {
                         bordered={true}
                         style={{
                             borderRadius: '16px',
-                            boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
-                            background: '#FFFFFF',
+                            boxShadow: isDarkMode ? '0 10px 25px rgba(0,0,0,0.3)' : '0 10px 25px rgba(0,0,0,0.05)',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : '1px solid #f0f0f0',
                             borderTop: `6px solid ${statusInfo.themeColor}`,
                             position: 'relative',
                             overflow: 'hidden'
@@ -223,7 +226,7 @@ export default function InvoiceDetailPage() {
                                 textAlign: 'center',
                                 marginBottom: '20px'
                             }}>
-                                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', color: '#2563EB', fontWeight: 800, fontSize: '20px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', color: isDarkMode ? '#3b82f6' : '#2563EB', fontWeight: 800, fontSize: '20px' }}>
                                     EV CHARGING SYSTEM
                                 </div>
                                 <Text type="secondary" style={{ fontSize: '12px', display: 'block', marginTop: '4px' }}>
@@ -256,7 +259,7 @@ export default function InvoiceDetailPage() {
                                 {invoice.paidAt && (
                                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                         <Text type="secondary">Thời gian thanh toán:</Text>
-                                        <Text style={{ color: '#059669' }} strong>{formatDateTime(invoice.paidAt)}</Text>
+                                        <Text style={{ color: isDarkMode ? '#34d399' : '#059669' }} strong>{formatDateTime(invoice.paidAt)}</Text>
                                     </div>
                                 )}
                             </div>
@@ -308,13 +311,13 @@ export default function InvoiceDetailPage() {
                             {/* Total Amount Box */}
                             <div style={{
                                 padding: '16px',
-                                background: '#F8FAFC',
+                                background: isDarkMode ? '#141414' : '#F8FAFC',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center'
                             }}>
-                                <Title level={5} style={{ margin: 0, color: '#334155' }}>TỔNG CỘNG:</Title>
+                                <Title level={5} style={{ margin: 0, color: isDarkMode ? '#e2e8f0' : '#334155' }}>TỔNG CỘNG:</Title>
                                 <Title level={3} style={{ margin: 0, color: statusInfo.themeColor }}>
                                     {formatCurrency(invoice.totalAmount, invoice.currency)}
                                 </Title>
@@ -335,11 +338,17 @@ export default function InvoiceDetailPage() {
                             className="no-print"
                             title={
                                 <Space>
-                                    <CreditCardOutlined style={{ color: '#2563EB' }} />
+                                    <CreditCardOutlined style={{ color: isDarkMode ? '#3b82f6' : '#2563EB' }} />
                                     <span style={{ fontWeight: 600 }}>Thông tin thanh toán</span>
                                 </Space>
                             }
-                            style={{ marginTop: '24px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}
+                            style={{
+                                marginTop: '24px',
+                                borderRadius: '12px',
+                                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.03)',
+                                background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                border: isDarkMode ? '1px solid #303030' : '1px solid #f0f0f0'
+                            }}
                         >
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '8px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -354,7 +363,7 @@ export default function InvoiceDetailPage() {
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
                                         <Text type="secondary" style={{ fontSize: '12px', display: 'block' }}>Số tiền đã thanh toán</Text>
-                                        <Text strong style={{ fontSize: '18px', color: '#16A34A' }}>
+                                        <Text strong style={{ fontSize: '18px', color: isDarkMode ? '#4ade80' : '#16A34A' }}>
                                             {formatCurrency(invoice.payment.amount, invoice.payment.currency)}
                                         </Text>
                                     </div>
@@ -414,11 +423,16 @@ export default function InvoiceDetailPage() {
                             <Card
                                 title={
                                     <Space>
-                                        <ThunderboltOutlined style={{ color: '#2563EB' }} />
+                                        <ThunderboltOutlined style={{ color: isDarkMode ? '#3b82f6' : '#2563EB' }} />
                                         <span style={{ fontWeight: 600 }}>Chi tiết phiên sạc</span>
                                     </Space>
                                 }
-                                style={{ borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}
+                                style={{
+                                    borderRadius: '12px',
+                                    boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.03)',
+                                    background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                    border: isDarkMode ? '1px solid #303030' : '1px solid #f0f0f0'
+                                }}
                                 extra={
                                     <Button
                                         type="link"
@@ -433,19 +447,19 @@ export default function InvoiceDetailPage() {
                                     {/* Station Banner */}
                                     <div style={{
                                         padding: '16px',
-                                        background: 'linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)',
+                                        background: isDarkMode ? 'linear-gradient(135deg, #14321a 0%, #0c2413 100%)' : 'linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)',
                                         borderRadius: '12px',
                                         display: 'flex',
                                         gap: '12px',
                                         alignItems: 'center',
-                                        border: '1px solid #BBF7D0'
+                                        border: isDarkMode ? '1px solid #1b4d22' : '1px solid #BBF7D0'
                                     }}>
-                                        <EnvironmentOutlined style={{ fontSize: '22px', color: '#16A34A' }} />
+                                        <EnvironmentOutlined style={{ fontSize: '22px', color: isDarkMode ? '#4ade80' : '#16A34A' }} />
                                         <div style={{ flex: 1 }}>
-                                            <Text strong style={{ fontSize: '15px', color: '#14532D', display: 'block' }}>
+                                            <Text strong style={{ fontSize: '15px', color: isDarkMode ? '#dcfce7' : '#14532D', display: 'block' }}>
                                                 {invoice.chargingSession.station?.stationName || 'N/A'}
                                             </Text>
-                                            <Text type="secondary" style={{ fontSize: '12px', color: '#166534', display: 'block', marginTop: '2px' }}>
+                                            <Text type="secondary" style={{ fontSize: '12px', color: isDarkMode ? '#86efac' : '#166534', display: 'block', marginTop: '2px' }}>
                                                 {invoice.chargingSession.station?.stationAddress || 'N/A'}
                                             </Text>
                                         </div>
@@ -454,33 +468,57 @@ export default function InvoiceDetailPage() {
                                     {/* KPI Grid */}
                                     <Row gutter={[12, 12]}>
                                         <Col span={12} sm={6}>
-                                            <div style={{ background: '#EFF6FF', padding: '12px', borderRadius: '10px', border: '1px solid #DBEAFE', height: '100%' }}>
+                                            <div style={{
+                                                background: isDarkMode ? 'rgba(30, 58, 138, 0.2)' : '#EFF6FF',
+                                                padding: '12px',
+                                                borderRadius: '10px',
+                                                border: isDarkMode ? '1px solid #1e3a8a' : '1px solid #DBEAFE',
+                                                height: '100%'
+                                            }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Năng lượng</Text>
-                                                <Text strong style={{ fontSize: '16px', color: '#1E40AF', display: 'block', marginTop: '4px' }}>
+                                                <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#60a5fa' : '#1E40AF', display: 'block', marginTop: '4px' }}>
                                                     {invoice.chargingSession.energyKwh?.toFixed(3) || 0} kWh
                                                 </Text>
                                             </div>
                                         </Col>
                                         <Col span={12} sm={6}>
-                                            <div style={{ background: '#FFF7ED', padding: '12px', borderRadius: '10px', border: '1px solid #FFEDD5', height: '100%' }}>
+                                            <div style={{
+                                                background: isDarkMode ? 'rgba(124, 45, 18, 0.2)' : '#FFF7ED',
+                                                padding: '12px',
+                                                borderRadius: '10px',
+                                                border: isDarkMode ? '1px solid #7c2d12' : '1px solid #FFEDD5',
+                                                height: '100%'
+                                            }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Thời lượng</Text>
-                                                <Text strong style={{ fontSize: '16px', color: '#C2410C', display: 'block', marginTop: '4px' }}>
+                                                <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#fb923c' : '#C2410C', display: 'block', marginTop: '4px' }}>
                                                     {invoice.chargingSession.duration || '00:00:00'}
                                                 </Text>
                                             </div>
                                         </Col>
                                         <Col span={12} sm={6}>
-                                            <div style={{ background: '#F5F3FF', padding: '12px', borderRadius: '10px', border: '1px solid #EDE9FE', height: '100%' }}>
+                                            <div style={{
+                                                background: isDarkMode ? 'rgba(88, 28, 135, 0.2)' : '#F5F3FF',
+                                                padding: '12px',
+                                                borderRadius: '10px',
+                                                border: isDarkMode ? '1px solid #581c87' : '1px solid #EDE9FE',
+                                                height: '100%'
+                                            }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Công suất</Text>
-                                                <Text strong style={{ fontSize: '16px', color: '#6D28D9', display: 'block', marginTop: '4px' }}>
+                                                <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#c084fc' : '#6D28D9', display: 'block', marginTop: '4px' }}>
                                                     {(invoice.chargingSession.chargerMaxPowerW / 1000).toFixed(1)} kW
                                                 </Text>
                                             </div>
                                         </Col>
                                         <Col span={12} sm={6}>
-                                            <div style={{ background: '#F0FDF4', padding: '12px', borderRadius: '10px', border: '1px solid #DCFCE7', height: '100%' }}>
+                                            <div style={{
+                                                background: isDarkMode ? 'rgba(20, 83, 45, 0.2)' : '#F0FDF4',
+                                                padding: '12px',
+                                                borderRadius: '10px',
+                                                border: isDarkMode ? '1px solid #14532d' : '1px solid #DCFCE7',
+                                                height: '100%'
+                                            }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', textTransform: 'uppercase', fontWeight: 600 }}>Đơn giá sạc</Text>
-                                                <Text strong style={{ fontSize: '16px', color: '#15803D', display: 'block', marginTop: '4px' }}>
+                                                <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#4ade80' : '#15803D', display: 'block', marginTop: '4px' }}>
                                                     {formatCurrency(invoice.chargingSession.chargerPricePerKwh || 0, invoice.currency)}/kWh
                                                 </Text>
                                             </div>
@@ -488,19 +526,32 @@ export default function InvoiceDetailPage() {
                                     </Row>
 
                                     {/* Timeline & Metadata */}
-                                    <div style={{ padding: '16px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #F1F5F9', marginTop: '4px' }}>
+                                    <div style={{
+                                        padding: '16px',
+                                        background: isDarkMode ? '#141414' : '#F8FAFC',
+                                        borderRadius: '12px',
+                                        border: isDarkMode ? '1px solid #303030' : '1px solid #F1F5F9',
+                                        marginTop: '4px'
+                                    }}>
                                         {/* Dual Timeline row */}
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                                             <div>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', fontWeight: 600 }}>BẮT ĐẦU SẠC</Text>
-                                                <Text strong style={{ fontSize: '13px', color: '#334155' }}>
+                                                <Text strong style={{ fontSize: '13px', color: isDarkMode ? '#cbd5e1' : '#334155' }}>
                                                     {formatDateTime(invoice.chargingSession.startAt)}
                                                 </Text>
                                             </div>
-                                            <div style={{ flex: 1, height: '2px', borderTop: '2px dashed #E2E8F0', margin: '0 16px', position: 'relative', top: '2px' }} />
+                                            <div style={{
+                                                flex: 1,
+                                                height: '2px',
+                                                borderTop: isDarkMode ? '2px dashed #303030' : '2px dashed #E2E8F0',
+                                                margin: '0 16px',
+                                                position: 'relative',
+                                                top: '2px'
+                                            }} />
                                             <div style={{ textAlign: 'right' }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', fontWeight: 600 }}>KẾT THÚC SẠC</Text>
-                                                <Text strong style={{ fontSize: '13px', color: '#334155' }}>
+                                                <Text strong style={{ fontSize: '13px', color: isDarkMode ? '#cbd5e1' : '#334155' }}>
                                                     {formatDateTime(invoice.chargingSession.endAt)}
                                                 </Text>
                                             </div>
@@ -513,7 +564,7 @@ export default function InvoiceDetailPage() {
                                             <Col span={12}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block' }}>THIẾT BỊ SẠC</Text>
                                                 <Text strong style={{ fontSize: '13px' }}>{invoice.chargingSession.chargerDisplayName || 'Trụ sạc'}</Text>
-                                                <div style={{ fontSize: '11px', color: '#64748B' }}>Mã: {invoice.chargingSession.chargerCode}</div>
+                                                <div style={{ fontSize: '11px', color: isDarkMode ? '#94a3b8' : '#64748B' }}>Mã: {invoice.chargingSession.chargerCode}</div>
                                             </Col>
                                             <Col span={12}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block' }}>MÃ PHIÊN SẠC</Text>
@@ -537,11 +588,16 @@ export default function InvoiceDetailPage() {
                         <Card
                             title={
                                 <Space>
-                                    <UserOutlined style={{ color: '#2563EB' }} />
+                                    <UserOutlined style={{ color: isDarkMode ? '#3b82f6' : '#2563EB' }} />
                                     <span style={{ fontWeight: 600 }}>Thông tin khách hàng</span>
                                 </Space>
                             }
-                            style={{ borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}
+                            style={{
+                                borderRadius: '12px',
+                                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.03)',
+                                background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                border: isDarkMode ? '1px solid #303030' : '1px solid #f0f0f0'
+                            }}
                         >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px' }}>
                                 <Avatar
@@ -568,14 +624,14 @@ export default function InvoiceDetailPage() {
                                 <Col span={12}>
                                     <Text type="secondary" style={{ fontSize: '12px', display: 'block' }}>Email liên lạc</Text>
                                     <Space>
-                                        <MailOutlined style={{ color: '#8c8c8c' }} />
+                                        <MailOutlined style={{ color: isDarkMode ? '#bfbfbf' : '#8c8c8c' }} />
                                         <Text>{invoice.user?.email || 'Chưa cung cấp'}</Text>
                                     </Space>
                                 </Col>
                                 <Col span={12}>
                                     <Text type="secondary" style={{ fontSize: '12px', display: 'block' }}>Số điện thoại</Text>
                                     <Space>
-                                        <PhoneOutlined style={{ color: '#8c8c8c' }} />
+                                        <PhoneOutlined style={{ color: isDarkMode ? '#bfbfbf' : '#8c8c8c' }} />
                                         <Text>{invoice.user?.phone || 'Chưa cung cấp'}</Text>
                                     </Space>
                                 </Col>
@@ -595,18 +651,23 @@ export default function InvoiceDetailPage() {
                             <Card
                                 title={
                                     <Space>
-                                        <BookOutlined style={{ color: '#2563EB' }} />
+                                        <BookOutlined style={{ color: isDarkMode ? '#3b82f6' : '#2563EB' }} />
                                         <span style={{ fontWeight: 600 }}>Thông tin đặt chỗ trước</span>
                                     </Space>
                                 }
-                                style={{ borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}
+                                style={{
+                                    borderRadius: '12px',
+                                    boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.03)',
+                                    background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                    border: isDarkMode ? '1px solid #303030' : '1px solid #f0f0f0'
+                                }}
                             >
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '12px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                         <div>
                                             <Text type="secondary" style={{ fontSize: '12px', display: 'block' }}>Mã đặt chỗ</Text>
                                             <Space align="center" style={{ marginTop: '2px' }}>
-                                                <Text strong style={{ fontSize: '16px', color: '#1E40AF' }}>{invoice.booking.bookingCode}</Text>
+                                                <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#60a5fa' : '#1E40AF' }}>{invoice.booking.bookingCode}</Text>
                                                 <Tag color={invoice.booking.bookingStatus === 'Completed' ? 'success' : 'processing'} style={{ margin: 0, fontSize: '11px', borderRadius: '4px', fontWeight: 600 }}>
                                                     {invoice.booking.bookingStatus?.toUpperCase() || 'COMPLETED'}
                                                 </Tag>
@@ -614,7 +675,7 @@ export default function InvoiceDetailPage() {
                                         </div>
                                         <div style={{ textAlign: 'right' }}>
                                             <Text type="secondary" style={{ fontSize: '12px', display: 'block' }}>Phí giữ chỗ</Text>
-                                            <Text strong style={{ fontSize: '16px', color: '#0284C7' }}>
+                                            <Text strong style={{ fontSize: '16px', color: isDarkMode ? '#38bdf8' : '#0284C7' }}>
                                                 {formatCurrency(invoice.booking.bookingFee, invoice.currency)}
                                             </Text>
                                         </div>
@@ -622,18 +683,30 @@ export default function InvoiceDetailPage() {
 
                                     <Divider style={{ margin: '8px 0' }} />
 
-                                    <div style={{ padding: '12px', background: '#F8FAFC', borderRadius: '8px', border: '1px solid #F1F5F9' }}>
+                                    <div style={{
+                                        padding: '12px',
+                                        background: isDarkMode ? '#141414' : '#F8FAFC',
+                                        borderRadius: '8px',
+                                        border: isDarkMode ? '1px solid #303030' : '1px solid #F1F5F9'
+                                    }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <div>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', fontWeight: 600 }}>GIỮ CHỖ TỪ</Text>
-                                                <Text strong style={{ fontSize: '13px', color: '#334155' }}>
+                                                <Text strong style={{ fontSize: '13px', color: isDarkMode ? '#cbd5e1' : '#334155' }}>
                                                     {formatDateTime(invoice.booking.startTime)}
                                                 </Text>
                                             </div>
-                                            <div style={{ flex: 1, height: '2px', borderTop: '2px dashed #E2E8F0', margin: '0 12px', position: 'relative', top: '2px' }} />
+                                            <div style={{
+                                                flex: 1,
+                                                height: '2px',
+                                                borderTop: isDarkMode ? '2px dashed #303030' : '2px dashed #E2E8F0',
+                                                margin: '0 12px',
+                                                position: 'relative',
+                                                top: '2px'
+                                            }} />
                                             <div style={{ textAlign: 'right' }}>
                                                 <Text type="secondary" style={{ fontSize: '11px', display: 'block', fontWeight: 600 }}>HẾT HẠN</Text>
-                                                <Text strong style={{ fontSize: '13px', color: '#334155' }}>
+                                                <Text strong style={{ fontSize: '13px', color: isDarkMode ? '#cbd5e1' : '#334155' }}>
                                                     {formatDateTime(invoice.booking.expiryTime)}
                                                 </Text>
                                             </div>

@@ -4,6 +4,7 @@ import { getChargingSessionById } from '../services/chargingSessions.services';
 import type { SessionDetail } from '@/features/chargingSessions/types/chargingSessions';
 import { CHARGING_SESSION_STATUS_MAP } from '../types/chargingSessions';
 import { Spin, Card, Tag, Button, Typography, Row, Col, Space, Divider, message, Statistic, Progress, Badge, Descriptions } from 'antd';
+import { useAppSelector } from '@/redux/hooks';
 import {
     ArrowLeftOutlined,
     CopyOutlined,
@@ -28,6 +29,7 @@ const { Title, Text, Paragraph } = Typography;
 export default function ChargingSessionDetail() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const [sessionDetail, setSessionDetail] = useState<SessionDetail | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -66,12 +68,16 @@ export default function ChargingSessionDetail() {
         return <Tag color={config.color} style={{ fontSize: '14px', padding: '6px 16px', fontWeight: 500 }}>{config.text}</Tag>;
     };
 
-    const formatCurrency = (amount: number, currency: string = 'VND') => {
+    const formatCurrency = (amount: number | null | undefined, currency: string = 'VND') => {
+        if (amount == null) return '—';
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(amount);
     };
 
-    const formatDateTime = (dateString: string) => {
-        return new Date(dateString).toLocaleString('vi-VN', {
+    const formatDateTime = (dateString: string | null | undefined) => {
+        if (!dateString) return '—';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleString('vi-VN', {
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
@@ -126,40 +132,72 @@ export default function ChargingSessionDetail() {
             {/* Main Stats Cards */}
             <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                    <Card
+                        bordered={false}
+                        className="shadow-sm"
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
+                    >
                         <Statistic
                             title="Tổng điện năng"
-                            value={sessionDetail.energyKwh.toFixed(3)}
+                            value={sessionDetail.energyKwh?.toFixed(3) ?? '0.000'}
                             suffix="kWh"
-                            prefix={<ThunderboltOutlined style={{ color: '#52c41a' }} />}
-                            valueStyle={{ color: '#52c41a', fontSize: '24px', fontWeight: 600 }}
+                            prefix={<ThunderboltOutlined style={{ color: isDarkMode ? '#4ade80' : '#52c41a' }} />}
+                            valueStyle={{ color: isDarkMode ? '#4ade80' : '#52c41a', fontSize: '24px', fontWeight: 600 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                    <Card
+                        bordered={false}
+                        className="shadow-sm"
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
+                    >
                         <Statistic
                             title="Tổng chi phí"
-                            value={sessionDetail.cost.toLocaleString('vi-VN')}
+                            value={sessionDetail.cost?.toLocaleString('vi-VN') ?? '0'}
                             suffix="VNĐ"
-                            prefix={<WalletOutlined style={{ color: '#1677ff' }} />}
-                            valueStyle={{ color: '#1677ff', fontSize: '24px', fontWeight: 600 }}
+                            prefix={<WalletOutlined style={{ color: isDarkMode ? '#40a9ff' : '#1677ff' }} />}
+                            valueStyle={{ color: isDarkMode ? '#40a9ff' : '#1677ff', fontSize: '24px', fontWeight: 600 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                    <Card
+                        bordered={false}
+                        className="shadow-sm"
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
+                    >
                         <Statistic
                             title="Định mức tối đa"
-                            value={sessionDetail.targetAmount.toLocaleString('vi-VN')}
+                            value={sessionDetail.targetAmount?.toLocaleString('vi-VN') ?? '0'}
                             suffix="VNĐ"
-                            prefix={<BankOutlined style={{ color: '#722ed1' }} />}
-                            valueStyle={{ color: '#722ed1', fontSize: '24px', fontWeight: 600 }}
+                            prefix={<BankOutlined style={{ color: isDarkMode ? '#b37feb' : '#722ed1' }} />}
+                            valueStyle={{ color: isDarkMode ? '#b37feb' : '#722ed1', fontSize: '24px', fontWeight: 600 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} lg={6}>
-                    <Card bordered={false} className="shadow-sm" style={{ borderRadius: '12px' }}>
+                    <Card
+                        bordered={false}
+                        className="shadow-sm"
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
+                    >
                         <div style={{ marginBottom: '8px' }}>
                             <Text type="secondary" style={{ fontSize: '14px' }}>Tiến độ sạc</Text>
                         </div>
@@ -169,7 +207,7 @@ export default function ChargingSessionDetail() {
                                 '0%': '#1677ff',
                                 '100%': '#52c41a',
                             }}
-                            trailColor="#f0f0f0"
+                            trailColor={isDarkMode ? '#303030' : '#f0f0f0'}
                             showInfo={false}
                             size="small"
                         />
@@ -193,7 +231,12 @@ export default function ChargingSessionDetail() {
                         }
                         className="shadow-sm"
                         styles={{ body: { padding: '20px' } }}
-                        style={{ marginBottom: '24px', borderRadius: '12px' }}
+                        style={{
+                            marginBottom: '24px',
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
                     >
                         <Descriptions column={1} size="small">
                             <Descriptions.Item label="Mã phiên sạc">
@@ -244,7 +287,11 @@ export default function ChargingSessionDetail() {
                         }
                         className="shadow-sm"
                         styles={{ body: { padding: '20px' } }}
-                        style={{ borderRadius: '12px' }}
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
                     >
                         <Row gutter={[16, 16]}>
                             <Col span={24}>
@@ -295,7 +342,12 @@ export default function ChargingSessionDetail() {
                         }
                         className="shadow-sm"
                         styles={{ body: { padding: '20px' } }}
-                        style={{ marginTop: '24px', borderRadius: '12px' }}
+                        style={{
+                            marginTop: '24px',
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
                     >
                         <Descriptions column={1} size="small">
                             <Descriptions.Item label="Tên trạm">
@@ -309,7 +361,7 @@ export default function ChargingSessionDetail() {
                             <Descriptions.Item label="Tọa độ">
                                 <Space>
                                     <GlobalOutlined />
-                                    <Text code>{sessionDetail.charger.station.lat.toFixed(6)}, {sessionDetail.charger.station.lng.toFixed(6)}</Text>
+                                    <Text code>{sessionDetail.charger.station.lat?.toFixed(6) ?? '0.000000'}, {sessionDetail.charger.station.lng?.toFixed(6) ?? '0.000000'}</Text>
                                 </Space>
                             </Descriptions.Item>
                             <Descriptions.Item label="Trạng thái">
@@ -334,7 +386,11 @@ export default function ChargingSessionDetail() {
                         }
                         className="shadow-sm"
                         styles={{ body: { padding: '20px' } }}
-                        style={{ borderRadius: '12px' }}
+                        style={{
+                            borderRadius: '12px',
+                            background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
+                        }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
                             <div style={{
@@ -410,11 +466,24 @@ export default function ChargingSessionDetail() {
                             }
                             className="shadow-sm"
                             styles={{ body: { padding: '20px' } }}
-                            style={{ marginTop: '24px', borderRadius: '12px', borderLeft: '4px solid #52c41a' }}
+                            style={{
+                                marginTop: '24px',
+                                borderRadius: '12px',
+                                borderLeft: '4px solid #52c41a',
+                                background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                border: isDarkMode ? '1px solid #303030' : 'none',
+                                borderLeftColor: '#52c41a'
+                            }}
                         >
-                            <div style={{ textAlign: 'center', padding: '16px', background: '#f6ffed', borderRadius: '8px', marginBottom: '16px' }}>
+                            <div style={{
+                                textAlign: 'center',
+                                padding: '16px',
+                                background: isDarkMode ? 'rgba(82, 196, 26, 0.15)' : '#f6ffed',
+                                borderRadius: '8px',
+                                marginBottom: '16px'
+                            }}>
                                 <Text type="secondary" style={{ fontSize: '12px' }}>Tổng thanh toán</Text>
-                                <Title level={3} style={{ margin: '8px 0 0 0', color: '#52c41a' }}>
+                                <Title level={3} style={{ margin: '8px 0 0 0', color: isDarkMode ? '#4ade80' : '#52c41a' }}>
                                     {formatCurrency(sessionDetail.invoice.amount)}
                                 </Title>
                             </div>
@@ -454,7 +523,12 @@ export default function ChargingSessionDetail() {
                             }
                             className="shadow-sm"
                             styles={{ body: { padding: '20px' } }}
-                            style={{ marginTop: '16px', borderRadius: '12px' }}
+                            style={{
+                                marginTop: '16px',
+                                borderRadius: '12px',
+                                background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                border: isDarkMode ? '1px solid #303030' : 'none'
+                            }}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                                 <div>
@@ -494,7 +568,12 @@ export default function ChargingSessionDetail() {
                             }
                             className="shadow-sm"
                             styles={{ body: { padding: '20px' } }}
-                            style={{ marginTop: '16px', borderRadius: '12px' }}
+                            style={{
+                                marginTop: '16px',
+                                borderRadius: '12px',
+                                background: isDarkMode ? '#1f1f1f' : '#FFFFFF',
+                                border: isDarkMode ? '1px solid #303030' : 'none'
+                            }}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                                 <div>
@@ -511,7 +590,7 @@ export default function ChargingSessionDetail() {
                                     <Text strong>{formatCurrency(sessionDetail.booking.bookingFee)}</Text>
                                 </Descriptions.Item>
                                 <Descriptions.Item label="Khoảng cách">
-                                    <Text strong>{sessionDetail.booking.distanceKm.toFixed(2)} km</Text>
+                                    <Text strong>{sessionDetail.booking.distanceKm?.toFixed(2) ?? '0.00'} km</Text>
                                 </Descriptions.Item>
                                 <Descriptions.Item label="Thời gian bắt đầu">
                                     {formatDateTime(sessionDetail.booking.startTime)}
