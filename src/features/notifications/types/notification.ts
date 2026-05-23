@@ -12,6 +12,12 @@ export interface Notification {
     isRead?: boolean;
     scheduledAt?: string;
     createdAt: string;
+    data?: string | null;
+    sentAt?: string | null;
+    readAt?: string | null;
+    sentCount?: number;
+    readCount?: number;
+    readRatio?: number;
 }
 
 export interface NotificationListResponse {

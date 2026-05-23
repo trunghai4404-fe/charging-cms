@@ -22,8 +22,10 @@ import {
     Typography,
     Popconfirm,
     Empty,
-    List
+    List,
+    Progress
 } from 'antd';
+import { useAppSelector } from '@/redux/hooks';
 import {
     SearchOutlined,
     SendOutlined,
@@ -56,9 +58,20 @@ import { getUsers, getUserById } from '@/features/users/services/user.services';
 import type { UserDetail } from '@/features/users/types/user';
 import NotificationDetailModal from './components/NotificationDetailModal';
 
-// ==========================================
-// USER SELECTION MODAL COMPONENT (LOCAL HELPER)
-// ==========================================
+const { Title } = Typography;
+
+const NOTIFICATION_TYPE_CONFIG: Record<NotificationType, {
+    label: string;
+    tagColor: string;
+    iconColor: string;
+}> = {
+    SYSTEM: { label: 'Hệ thống', tagColor: 'blue', iconColor: '#3b82f6' },
+    PAYMENT: { label: 'Thanh toán', tagColor: 'green', iconColor: '#10b981' },
+    BOOKING: { label: 'Đặt chỗ', tagColor: 'orange', iconColor: '#f59e0b' },
+    USER: { label: 'Thành viên', tagColor: 'purple', iconColor: '#a855f7' },
+    ALERT: { label: 'Cảnh báo', tagColor: 'red', iconColor: '#ef4444' },
+};
+
 interface UserSelectionModalProps {
     open: boolean;
     onClose: () => void;
@@ -127,9 +140,9 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
         if (mode === 'single') {
             setTempSelected([record]);
         } else {
-            const exists = tempSelected.some((u) => u.id === record.id);
+            const exists = tempSelected.some((u: UserDetail) => u.id === record.id);
             if (exists) {
-                setTempSelected(tempSelected.filter((u) => u.id !== record.id));
+                setTempSelected(tempSelected.filter((u: UserDetail) => u.id !== record.id));
             } else {
                 setTempSelected([...tempSelected, record]);
             }
@@ -221,28 +234,28 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
                             })}
                             rowSelection={{
                                 type: mode === 'single' ? 'radio' : 'checkbox',
-                                selectedRowKeys: tempSelected.map((u) => u.id),
-                                onSelect: (record, selected) => {
+                                selectedRowKeys: tempSelected.map((u: UserDetail) => u.id),
+                                onSelect: (record: UserDetail, selected: boolean) => {
                                     if (mode === 'single') {
                                         setTempSelected([record]);
                                     } else {
                                         if (selected) {
-                                            if (!tempSelected.some((u) => u.id === record.id)) {
+                                            if (!tempSelected.some((u: UserDetail) => u.id === record.id)) {
                                                 setTempSelected([...tempSelected, record]);
                                             }
                                         } else {
-                                            setTempSelected(tempSelected.filter((u) => u.id !== record.id));
+                                            setTempSelected(tempSelected.filter((u: UserDetail) => u.id !== record.id));
                                         }
                                     }
                                 },
-                                onSelectAll: (selected, changeRows) => {
+                                onSelectAll: (selected: boolean, _selectedRows: UserDetail[], changeRows: UserDetail[]) => {
                                     if (mode === 'multiple') {
                                         if (selected) {
-                                            const toAdd = changeRows.filter(c => !tempSelected.some(u => u.id === c.id));
+                                            const toAdd = changeRows.filter(c => !tempSelected.some((u: UserDetail) => u.id === c.id));
                                             setTempSelected([...tempSelected, ...toAdd]);
                                         } else {
                                             const changeIds = changeRows.map(c => c.id);
-                                            setTempSelected(tempSelected.filter(u => !changeIds.includes(u.id)));
+                                            setTempSelected(tempSelected.filter((u: UserDetail) => !changeIds.includes(u.id)));
                                         }
                                     }
                                 }
@@ -276,7 +289,7 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
                                     <List
                                         size="small"
                                         dataSource={tempSelected}
-                                        renderItem={(user) => (
+                                        renderItem={(user: UserDetail) => (
                                             <List.Item
                                                 actions={[
                                                     <Button
@@ -286,7 +299,7 @@ const UserSelectionModal: React.FC<UserSelectionModalProps> = ({
                                                         icon={<CloseCircleOutlined />}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            setTempSelected(tempSelected.filter((u) => u.id !== user.id));
+                                                            setTempSelected(tempSelected.filter((u: UserDetail) => u.id !== user.id));
                                                         }}
                                                     />
                                                 ]}
@@ -330,10 +343,13 @@ const NotificationsPage = () => {
     const [scheduledDate, setScheduledDate] = useState<Dayjs | null>(null);
     const [scheduledTime, setScheduledTime] = useState<Dayjs | null>(null);
 
+    const { isDarkMode } = useAppSelector((state) => state.theme);
+
     // Form Modes & Loading
     const [formMode, setFormMode] = useState<'create' | 'edit'>('create');
     const [editingId, setEditingId] = useState<string | null>(null);
     const [formLoading, setFormLoading] = useState(false);
+    const [formModalOpen, setFormModalOpen] = useState(false);
 
     // User Selection Modal Trigger
     const [userModalOpen, setUserModalOpen] = useState(false);
@@ -424,6 +440,7 @@ const NotificationsPage = () => {
         handleResetForm();
         setFormMode('edit');
         setEditingId(notification.id);
+        setFormModalOpen(true);
 
         form.setFieldsValue({
             title: notification.title,
@@ -514,7 +531,7 @@ const NotificationsPage = () => {
                     message.warning('Vui lòng chọn ít nhất một người nhận cho nhóm');
                     return;
                 }
-                userIds = selectedGroupUsers.map((u) => u.id);
+                userIds = selectedGroupUsers.map((u: UserDetail) => u.id);
             }
 
             let scheduledAt: string | null = null;
@@ -556,6 +573,7 @@ const NotificationsPage = () => {
                         : 'Đã cập nhật thông báo thành công'
                 );
                 handleResetForm();
+                setFormModalOpen(false);
                 fetchSentNotifications();
                 fetchScheduledNotifications();
             } else {
@@ -589,13 +607,13 @@ const NotificationsPage = () => {
 
     // Front-end filter lists
     const filteredSentNotifications = sentNotifications.filter(
-        (n) =>
+        (n: Notification) =>
             n.title.toLowerCase().includes(sentSearch.toLowerCase()) ||
             n.body.toLowerCase().includes(sentSearch.toLowerCase())
     );
 
     const filteredScheduledNotifications = scheduledNotifications.filter(
-        (n) =>
+        (n: Notification) =>
             n.title.toLowerCase().includes(scheduledSearch.toLowerCase()) ||
             n.body.toLowerCase().includes(scheduledSearch.toLowerCase())
     );
@@ -675,15 +693,14 @@ const NotificationsPage = () => {
             title: 'Loại',
             dataIndex: 'type',
             key: 'type',
-            width: 100,
+            width: 110,
             render: (type: NotificationType) => {
-                let color = 'default';
-                if (type === 'SYSTEM') color = 'blue';
-                if (type === 'PAYMENT') color = 'green';
-                if (type === 'BOOKING') color = 'orange';
-                if (type === 'USER') color = 'purple';
-                if (type === 'ALERT') color = 'red';
-                return <Tag color={color} style={{ fontSize: '11px', borderRadius: '4px' }}>{type}</Tag>;
+                const cfg = NOTIFICATION_TYPE_CONFIG[type];
+                return (
+                    <Tag color={cfg?.tagColor ?? 'default'} style={{ fontSize: '11px', borderRadius: '4px' }}>
+                        {cfg?.label ?? type}
+                    </Tag>
+                );
             }
         },
         {
@@ -696,6 +713,44 @@ const NotificationsPage = () => {
                     {new Date(record.scheduledAt || createdAt).toLocaleString('vi-VN')}
                 </Typography.Text>
             )
+        },
+        {
+            title: 'Tỷ lệ đọc',
+            key: 'readStats',
+            width: 160,
+            render: (_: any, record: Notification) => {
+                if (record.sentCount === undefined || record.sentCount === 0) {
+                    if (record.userId && record.userId !== '00000000-0000-0000-0000-000000000000') {
+                        return (
+                            <Tag color={record.isRead ? 'success' : 'default'} style={{ borderRadius: '4px', margin: 0 }}>
+                                {record.isRead ? 'Đã đọc' : 'Chưa đọc'}
+                            </Tag>
+                        );
+                    }
+                    return '—';
+                }
+                const ratio = record.readRatio ?? 0;
+                return (
+                    <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', width: '100%' }}>
+                            <span style={{ fontWeight: 600 }}>{record.readCount}/{record.sentCount}</span>
+                            <span style={{ color: '#64748B' }}>{ratio.toFixed(1)}%</span>
+                        </div>
+                        <Progress
+                            percent={ratio}
+                            showInfo={false}
+                            size="small"
+                            strokeColor={
+                                ratio >= 75 ? '#10b981' :
+                                    ratio >= 25 ? '#3b82f6' :
+                                        ratio >= 5 ? '#f59e0b' : '#ef4444'
+                            }
+                            trailColor={isDarkMode ? '#303030' : '#f1f5f9'}
+                            style={{ margin: 0 }}
+                        />
+                    </Space>
+                );
+            }
         },
         {
             title: 'Chi tiết',
@@ -832,15 +887,42 @@ const NotificationsPage = () => {
     return (
         <div style={{ padding: '0px' }}>
             <Row gutter={[24, 24]}>
-                {/* LEFT PANEL: SENT HISTORY AND SCHEDULED QUEUE TABS */}
-                <Col xs={24} lg={14}>
+                {/* FULL WIDTH PANEL: SENT HISTORY AND SCHEDULED QUEUE TABS */}
+                <Col span={24}>
                     <Card
                         style={{
                             borderRadius: '12px',
                             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                            border: '1px solid #e2e8f0',
-                            height: '100%'
+                            border: isDarkMode ? '1px solid #303030' : '1px solid #e2e8f0',
+                            background: isDarkMode ? '#1f1f1f' : '#ffffff'
                         }}
+                        title={
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                                <Title level={4} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <BellOutlined style={{ color: '#4f46e5' }} />
+                                    <span>Quản lý thông báo</span>
+                                </Title>
+                                <Button
+                                    type="primary"
+                                    icon={<PlusOutlined />}
+                                    onClick={() => {
+                                        handleResetForm();
+                                        setFormMode('create');
+                                        setFormModalOpen(true);
+                                    }}
+                                    style={{
+                                        background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        height: '38px',
+                                        fontWeight: 600,
+                                        boxShadow: '0 4px 10px rgba(79, 70, 229, 0.2)'
+                                    }}
+                                >
+                                    Tạo thông báo mới
+                                </Button>
+                            </div>
+                        }
                     >
                         <Tabs
                             defaultActiveKey="sent"
@@ -939,295 +1021,268 @@ const NotificationsPage = () => {
                         />
                     </Card>
                 </Col>
+            </Row>
 
-                {/* RIGHT PANEL: CREATE/EDIT FORM */}
-                <Col xs={24} lg={10}>
-                    <Card
-                        styles={{ body: { padding: 0 } }}
-                        style={{
-                            borderRadius: '12px',
-                            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                            overflow: 'hidden',
-                            border: '1px solid #e2e8f0'
-                        }}
+            {/* Create/Edit Notification Modal */}
+            <Modal
+                title={
+                    <Space align="center" style={{ color: formMode === 'create' ? '#4f46e5' : '#d97706', fontSize: '16px', fontWeight: 700 }}>
+                        {formMode === 'create' ? <SendOutlined /> : <EditOutlined />}
+                        <span>{formMode === 'create' ? 'Tạo thông báo mới' : 'Chỉnh sửa thông báo'}</span>
+                    </Space>
+                }
+                open={formModalOpen}
+                onCancel={() => {
+                    setFormModalOpen(false);
+                    handleResetForm();
+                }}
+                footer={null}
+                width={650}
+                destroyOnClose
+            >
+                <Form
+                    form={form}
+                    layout="vertical"
+                    style={{ marginTop: 20 }}
+                    onFinish={handleSubmit}
+                >
+                    <Form.Item
+                        name="title"
+                        label={<span style={{ fontWeight: 600 }}>Tiêu đề</span>}
+                        rules={[{ required: true, message: 'Vui lòng nhập tiêu đề thông báo' }]}
                     >
-                        {/* Custom Card Header */}
-                        <div style={{
-                            background: formMode === 'create' ? 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)' : 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                            padding: '18px 24px',
-                            color: '#fff',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center'
-                        }}>
-                            <Space align="center">
-                                {formMode === 'create' ? <SendOutlined style={{ fontSize: '18px' }} /> : <EditOutlined style={{ fontSize: '18px' }} />}
-                                <div>
-                                    <div style={{ fontWeight: 700, fontSize: '16px' }}>
-                                        {formMode === 'create' ? 'Tạo thông báo mới' : 'Chỉnh sửa thông báo'}
-                                    </div>
-                                    <div style={{ fontSize: '12px', opacity: 0.85 }}>
-                                        {formMode === 'create' ? 'Gửi đến một nhóm, cá nhân hoặc toàn bộ' : `Chỉnh sửa hàng chờ ID: ${editingId?.slice(0, 8)}...`}
-                                    </div>
-                                </div>
-                            </Space>
-                            {formMode === 'edit' && (
-                                <Button
-                                    size="small"
-                                    type="text"
-                                    onClick={handleResetForm}
-                                    style={{ color: 'white', background: 'rgba(255,255,255,0.15)', borderRadius: '6px' }}
-                                >
-                                    Hủy sửa
-                                </Button>
-                            )}
-                        </div>
+                        <Input placeholder="Nhập tiêu đề thông báo..." maxLength={100} showCount />
+                    </Form.Item>
 
-                        <Form
-                            form={form}
-                            layout="vertical"
-                            style={{ padding: '24px' }}
-                            onFinish={handleSubmit}
+                    <Form.Item
+                        name="body"
+                        label={<span style={{ fontWeight: 600 }}>Nội dung thông báo</span>}
+                        rules={[{ required: true, message: 'Vui lòng nhập nội dung thông báo' }]}
+                    >
+                        <Input.TextArea
+                            rows={4}
+                            placeholder="Nhập nội dung thông báo cụ thể gửi đến người dùng..."
+                            maxLength={500}
+                            showCount
+                        />
+                    </Form.Item>
+
+                    <Form.Item
+                        name="type"
+                        label={<span style={{ fontWeight: 600 }}>Loại thông báo</span>}
+                        initialValue="SYSTEM"
+                    >
+                        <Select placeholder="Chọn loại thông báo">
+                            <Select.Option value="SYSTEM">
+                                <Space><GlobalOutlined style={{ color: NOTIFICATION_TYPE_CONFIG.SYSTEM.iconColor }} /><span>{NOTIFICATION_TYPE_CONFIG.SYSTEM.label}</span></Space>
+                            </Select.Option>
+                            <Select.Option value="PAYMENT">
+                                <Space><DollarOutlined style={{ color: NOTIFICATION_TYPE_CONFIG.PAYMENT.iconColor }} /><span>{NOTIFICATION_TYPE_CONFIG.PAYMENT.label}</span></Space>
+                            </Select.Option>
+                            <Select.Option value="BOOKING">
+                                <Space><CalendarOutlined style={{ color: NOTIFICATION_TYPE_CONFIG.BOOKING.iconColor }} /><span>{NOTIFICATION_TYPE_CONFIG.BOOKING.label}</span></Space>
+                            </Select.Option>
+                            <Select.Option value="USER">
+                                <Space><UserOutlined style={{ color: NOTIFICATION_TYPE_CONFIG.USER.iconColor }} /><span>{NOTIFICATION_TYPE_CONFIG.USER.label}</span></Space>
+                            </Select.Option>
+                            <Select.Option value="ALERT">
+                                <Space><AlertOutlined style={{ color: NOTIFICATION_TYPE_CONFIG.ALERT.iconColor }} /><span>{NOTIFICATION_TYPE_CONFIG.ALERT.label}</span></Space>
+                            </Select.Option>
+                        </Select>
+                    </Form.Item>
+
+                    {/* Receiver Target Selection */}
+                    <Form.Item label={<span style={{ fontWeight: 600 }}>Đối tượng nhận</span>} required>
+                        <Radio.Group
+                            value={targetType}
+                            onChange={(e) => setTargetType(e.target.value)}
+                            optionType="button"
+                            buttonStyle="solid"
+                            style={{ width: '100%', display: 'flex', marginBottom: 12 }}
                         >
-                            <Form.Item
-                                name="title"
-                                label={<span style={{ fontWeight: 600 }}>Tiêu đề</span>}
-                                rules={[{ required: true, message: 'Vui lòng nhập tiêu đề thông báo' }]}
-                            >
-                                <Input placeholder="Nhập tiêu đề thông báo..." maxLength={100} showCount />
-                            </Form.Item>
+                            <Radio.Button value="all" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                                <GlobalOutlined /> Tất cả
+                            </Radio.Button>
+                            <Radio.Button value="single" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                                <UserOutlined /> Một người
+                            </Radio.Button>
+                            <Radio.Button value="group" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                                <TeamOutlined /> Nhóm user
+                            </Radio.Button>
+                        </Radio.Group>
 
-                            <Form.Item
-                                name="body"
-                                label={<span style={{ fontWeight: 600 }}>Nội dung thông báo</span>}
-                                rules={[{ required: true, message: 'Vui lòng nhập nội dung thông báo' }]}
-                            >
-                                <Input.TextArea
-                                    rows={4}
-                                    placeholder="Nhập nội dung thông báo cụ thể gửi đến người dùng..."
-                                    maxLength={500}
-                                    showCount
-                                />
-                            </Form.Item>
-
-                            <Form.Item
-                                name="type"
-                                label={<span style={{ fontWeight: 600 }}>Loại thông báo</span>}
-                                initialValue="SYSTEM"
-                            >
-                                <Select placeholder="Chọn loại thông báo">
-                                    <Select.Option value="SYSTEM">
-                                        <Space><GlobalOutlined style={{ color: '#3b82f6' }} /> <span>Hệ thống (SYSTEM)</span></Space>
-                                    </Select.Option>
-                                    <Select.Option value="PAYMENT">
-                                        <Space><DollarOutlined style={{ color: '#10b981' }} /> <span>Thanh toán (PAYMENT)</span></Space>
-                                    </Select.Option>
-                                    <Select.Option value="BOOKING">
-                                        <Space><CalendarOutlined style={{ color: '#f59e0b' }} /> <span>Đặt chỗ (BOOKING)</span></Space>
-                                    </Select.Option>
-                                    <Select.Option value="USER">
-                                        <Space><UserOutlined style={{ color: '#a855f7' }} /> <span>Người dùng (USER)</span></Space>
-                                    </Select.Option>
-                                    <Select.Option value="ALERT">
-                                        <Space><AlertOutlined style={{ color: '#ef4444' }} /> <span>Cảnh báo (ALERT)</span></Space>
-                                    </Select.Option>
-                                </Select>
-                            </Form.Item>
-
-                            {/* Receiver Target Selection */}
-                            <Form.Item label={<span style={{ fontWeight: 600 }}>Đối tượng nhận</span>} required>
-                                <Radio.Group
-                                    value={targetType}
-                                    onChange={(e) => setTargetType(e.target.value)}
-                                    optionType="button"
-                                    buttonStyle="solid"
-                                    style={{ width: '100%', display: 'flex', marginBottom: 12 }}
-                                >
-                                    <Radio.Button value="all" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                                        <GlobalOutlined /> Tất cả
-                                    </Radio.Button>
-                                    <Radio.Button value="single" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                                        <UserOutlined /> Một người
-                                    </Radio.Button>
-                                    <Radio.Button value="group" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                                        <TeamOutlined /> Nhóm user
-                                    </Radio.Button>
-                                </Radio.Group>
-
-                                {/* Conditional Render Single User Selection */}
-                                {targetType === 'single' && (
-                                    <div>
-                                        {selectedSingleUser ? (
-                                            <div style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                padding: '10px 16px',
-                                                background: '#f0fdf4',
-                                                border: '1px solid #bbf7d0',
-                                                borderRadius: '8px'
-                                            }}>
-                                                <Space>
-                                                    <Avatar style={{ backgroundColor: '#10b981' }}>
-                                                        {selectedSingleUser.fullName.charAt(0).toUpperCase()}
-                                                    </Avatar>
-                                                    <div>
-                                                        <div style={{ fontWeight: 600, fontSize: '13px' }}>{selectedSingleUser.fullName}</div>
-                                                        <div style={{ fontSize: '11px', color: '#6b7280' }}>
-                                                            {selectedSingleUser.email || selectedSingleUser.phone}
-                                                        </div>
-                                                    </div>
-                                                </Space>
-                                                <Button
-                                                    type="text"
-                                                    danger
-                                                    shape="circle"
-                                                    icon={<CloseCircleOutlined />}
-                                                    onClick={() => setSelectedSingleUser(null)}
-                                                />
+                        {/* Conditional Render Single User Selection */}
+                        {targetType === 'single' && (
+                            <div>
+                                {selectedSingleUser ? (
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        padding: '10px 16px',
+                                        background: isDarkMode ? 'rgba(16, 185, 129, 0.15)' : '#f0fdf4',
+                                        border: isDarkMode ? '1px solid #10b981' : '1px solid #bbf7d0',
+                                        borderRadius: '8px'
+                                    }}>
+                                        <Space>
+                                            <Avatar style={{ backgroundColor: '#10b981' }}>
+                                                {selectedSingleUser.fullName.charAt(0).toUpperCase()}
+                                            </Avatar>
+                                            <div>
+                                                <div style={{ fontWeight: 600, fontSize: '13px' }}>{selectedSingleUser.fullName}</div>
+                                                <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                                                    {selectedSingleUser.email || selectedSingleUser.phone}
+                                                </div>
                                             </div>
-                                        ) : (
-                                            <Button
-                                                type="dashed"
-                                                block
-                                                icon={<PlusOutlined />}
-                                                onClick={() => setUserModalOpen(true)}
-                                                style={{ height: '46px', borderRadius: '8px', color: '#4f46e5', borderColor: '#818cf8' }}
-                                            >
-                                                Chọn người dùng nhận thông báo
-                                            </Button>
-                                        )}
-                                    </div>
-                                )}
-
-                                {/* Conditional Render Group Selection */}
-                                {targetType === 'group' && (
-                                    <div>
+                                        </Space>
                                         <Button
-                                            type="dashed"
-                                            block
-                                            icon={<PlusOutlined />}
-                                            onClick={() => setUserModalOpen(true)}
-                                            style={{ height: '46px', borderRadius: '8px', color: '#4f46e5', borderColor: '#818cf8', marginBottom: 12 }}
-                                        >
-                                            Chọn nhóm người dùng nhận ({selectedGroupUsers.length} đã chọn)
-                                        </Button>
-                                        {selectedGroupUsers.length > 0 && (
-                                            <Card
-                                                size="small"
-                                                styles={{ body: { padding: '10px 12px' } }}
-                                                style={{ background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}
-                                            >
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                                                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
-                                                        Danh sách người nhận:
-                                                    </span>
-                                                    <Button
-                                                        type="link"
-                                                        danger
-                                                        size="small"
-                                                        onClick={() => setSelectedGroupUsers([])}
-                                                        style={{ padding: 0, height: 'auto', fontSize: '11px' }}
-                                                    >
-                                                        Xóa tất cả
-                                                    </Button>
-                                                </div>
-                                                <div style={{ maxHeight: '110px', overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                                    {selectedGroupUsers.map((user) => (
-                                                        <Tag
-                                                            key={user.id}
-                                                            closable
-                                                            onClose={() => setSelectedGroupUsers(selectedGroupUsers.filter(u => u.id !== user.id))}
-                                                            color="blue"
-                                                            style={{ borderRadius: '4px', margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}
-                                                        >
-                                                            {user.fullName}
-                                                        </Tag>
-                                                    ))}
-                                                </div>
-                                            </Card>
-                                        )}
+                                            type="text"
+                                            danger
+                                            shape="circle"
+                                            icon={<CloseCircleOutlined />}
+                                            onClick={() => setSelectedSingleUser(null)}
+                                        />
                                     </div>
-                                )}
-                            </Form.Item>
-
-                            {/* Scheduling Send Toggle */}
-                            <div style={{
-                                padding: '12px 16px',
-                                background: '#f8fafc',
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '8px',
-                                marginBottom: 24
-                            }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Space>
-                                        <ClockCircleOutlined style={{ color: '#4f46e5' }} />
-                                        <span style={{ fontWeight: 600, fontSize: '13px' }}>Đặt lịch gửi thông báo</span>
-                                    </Space>
-                                    <Switch
-                                        checked={isScheduled}
-                                        onChange={(checked) => {
-                                            setIsScheduled(checked);
-                                            if (checked && !scheduledDate) {
-                                                setScheduledDate(dayjs());
-                                                setScheduledTime(dayjs().add(5, 'minute'));
-                                            }
-                                        }}
-                                        size="small"
-                                    />
-                                </div>
-                                {isScheduled && (
-                                    <div style={{ marginTop: 12 }}>
-                                        <Row gutter={12}>
-                                            <Col span={12}>
-                                                <DatePicker
-                                                    placeholder="Chọn ngày"
-                                                    value={scheduledDate}
-                                                    onChange={(date) => setScheduledDate(date)}
-                                                    style={{ width: '100%' }}
-                                                    disabledDate={(current) => current && current.isBefore(dayjs().startOf('day'))}
-                                                    allowClear={false}
-                                                />
-                                            </Col>
-                                            <Col span={12}>
-                                                <TimePicker
-                                                    placeholder="Chọn giờ"
-                                                    format="HH:mm"
-                                                    value={scheduledTime}
-                                                    onChange={(time) => setScheduledTime(time)}
-                                                    style={{ width: '100%' }}
-                                                    allowClear={false}
-                                                />
-                                            </Col>
-                                        </Row>
-                                    </div>
+                                ) : (
+                                    <Button
+                                        type="dashed"
+                                        block
+                                        icon={<PlusOutlined />}
+                                        onClick={() => setUserModalOpen(true)}
+                                        style={{ height: '46px', borderRadius: '8px', color: '#4f46e5', borderColor: '#818cf8' }}
+                                    >
+                                        Chọn người dùng nhận thông báo
+                                    </Button>
                                 )}
                             </div>
+                        )}
 
-                            <Form.Item style={{ marginBottom: 0 }}>
+                        {/* Conditional Render Group Selection */}
+                        {targetType === 'group' && (
+                            <div>
                                 <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={formLoading}
-                                    icon={<SendOutlined />}
+                                    type="dashed"
                                     block
-                                    style={{
-                                        height: '45px',
-                                        borderRadius: '8px',
-                                        fontSize: '14px',
-                                        fontWeight: 600,
-                                        background: formMode === 'create' ? 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)' : 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                                        border: 'none',
-                                        boxShadow: '0 4px 10px rgba(79, 70, 229, 0.15)'
-                                    }}
+                                    icon={<PlusOutlined />}
+                                    onClick={() => setUserModalOpen(true)}
+                                    style={{ height: '46px', borderRadius: '8px', color: '#4f46e5', borderColor: '#818cf8', marginBottom: 12 }}
                                 >
-                                    {formMode === 'create' ? (isScheduled ? 'Lên lịch gửi' : 'Gửi ngay lập tức') : 'Lưu thay đổi'}
+                                    Chọn nhóm người dùng nhận ({selectedGroupUsers.length} đã chọn)
                                 </Button>
-                            </Form.Item>
-                        </Form>
-                    </Card>
-                </Col>
-            </Row>
+                                {selectedGroupUsers.length > 0 && (
+                                    <Card
+                                        size="small"
+                                        styles={{ body: { padding: '10px 12px' } }}
+                                        style={{ background: isDarkMode ? '#141414' : '#f8fafc', borderRadius: '8px', border: isDarkMode ? '1px solid #303030' : '1px solid #e2e8f0' }}
+                                    >
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                                            <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                                                Danh sách người nhận:
+                                            </span>
+                                            <Button
+                                                type="link"
+                                                danger
+                                                size="small"
+                                                onClick={() => setSelectedGroupUsers([])}
+                                                style={{ padding: 0, height: 'auto', fontSize: '11px' }}
+                                            >
+                                                Xóa tất cả
+                                            </Button>
+                                        </div>
+                                        <div style={{ maxHeight: '110px', overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                            {selectedGroupUsers.map((user: UserDetail) => (
+                                                <Tag
+                                                    key={user.id}
+                                                    closable
+                                                    onClose={() => setSelectedGroupUsers(selectedGroupUsers.filter((u: UserDetail) => u.id !== user.id))}
+                                                    color="blue"
+                                                    style={{ borderRadius: '4px', margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}
+                                                >
+                                                    {user.fullName}
+                                                </Tag>
+                                            ))}
+                                        </div>
+                                    </Card>
+                                )}
+                            </div>
+                        )}
+                    </Form.Item>
+
+                    {/* Scheduling Send Toggle */}
+                    <div style={{
+                        padding: '12px 16px',
+                        background: isDarkMode ? '#141414' : '#f8fafc',
+                        border: isDarkMode ? '1px solid #303030' : '1px solid #e2e8f0',
+                        borderRadius: '8px',
+                        marginBottom: 24
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Space>
+                                <ClockCircleOutlined style={{ color: '#4f46e5' }} />
+                                <span style={{ fontWeight: 600, fontSize: '13px' }}>Đặt lịch gửi thông báo</span>
+                            </Space>
+                            <Switch
+                                checked={isScheduled}
+                                onChange={(checked) => {
+                                    setIsScheduled(checked);
+                                    if (checked && !scheduledDate) {
+                                        setScheduledDate(dayjs());
+                                        setScheduledTime(dayjs().add(5, 'minute'));
+                                    }
+                                }}
+                                size="small"
+                            />
+                        </div>
+                        {isScheduled && (
+                            <div style={{ marginTop: 12 }}>
+                                <Row gutter={12}>
+                                    <Col span={12}>
+                                        <DatePicker
+                                            placeholder="Chọn ngày"
+                                            value={scheduledDate}
+                                            onChange={(date) => setScheduledDate(date)}
+                                            style={{ width: '100%' }}
+                                            disabledDate={(current) => current && current.isBefore(dayjs().startOf('day'))}
+                                            allowClear={false}
+                                        />
+                                    </Col>
+                                    <Col span={12}>
+                                        <TimePicker
+                                            placeholder="Chọn giờ"
+                                            format="HH:mm"
+                                            value={scheduledTime}
+                                            onChange={(time) => setScheduledTime(time)}
+                                            style={{ width: '100%' }}
+                                            allowClear={false}
+                                        />
+                                    </Col>
+                                </Row>
+                            </div>
+                        )}
+                    </div>
+
+                    <Form.Item style={{ marginBottom: 0 }}>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={formLoading}
+                            icon={<SendOutlined />}
+                            block
+                            style={{
+                                height: '45px',
+                                borderRadius: '8px',
+                                fontSize: '14px',
+                                fontWeight: 600,
+                                background: formMode === 'create' ? 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)' : 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                                border: 'none',
+                                boxShadow: '0 4px 10px rgba(79, 70, 229, 0.15)'
+                            }}
+                        >
+                            {formMode === 'create' ? (isScheduled ? 'Lên lịch gửi' : 'Gửi ngay lập tức') : 'Lưu thay đổi'}
+                        </Button>
+                    </Form.Item>
+                </Form>
+            </Modal>
 
             {/* User Selection Modal (Single or Multi-select) */}
             <UserSelectionModal
