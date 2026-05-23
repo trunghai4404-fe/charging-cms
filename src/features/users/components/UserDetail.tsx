@@ -1,17 +1,19 @@
-import { Modal, Descriptions, Tag, Space, Typography, Badge, Divider, Button } from 'antd';
+import { useState, useEffect } from 'react';
+import { Modal, Descriptions, Tag, Space, Typography, Badge, Divider, Button, Avatar } from 'antd';
 import {
     UserOutlined,
     MailOutlined,
     PhoneOutlined,
     CarOutlined,
-    CalendarOutlined,
-    ClockCircleOutlined,
     CheckCircleOutlined,
     CloseCircleOutlined,
     EditOutlined,
     SafetyCertificateOutlined
 } from '@ant-design/icons';
 import type { UserDetail, UserRole } from '../types/user';
+import { useAppSelector } from '@/redux/hooks';
+import { uploadVehicleImage, deleteVehicleImage } from '../services/user.services';
+import { message } from 'antd';
 
 const { Text, Title } = Typography;
 
@@ -22,16 +24,87 @@ interface UserDetailModalProps {
     onEdit: (user: UserDetail) => void;
 }
 
+interface UserDetailModalProps {
+    user: UserDetail | null;
+    visible: boolean;
+    onClose: () => void;
+    onEdit: (user: UserDetail) => void;
+    onRefresh?: () => void;
+}
+
 const UserDetailModal: React.FC<UserDetailModalProps> = ({
     user,
     visible,
     onClose,
     onEdit,
+    onRefresh,
 }) => {
-    const formatDate = (dateString?: string): string => {
-        if (!dateString) return 'Never';
-        return new Date(dateString).toLocaleString('vi-VN');
+    const { isDarkMode } = useAppSelector((state) => state.theme);
+    const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
+    const [uploading, setUploading] = useState(false);
+
+    useEffect(() => {
+        setUserDetail(user);
+    }, [user]);
+
+    const handleVehicleImageUpload = async (file: File) => {
+        if (!userDetail || !userDetail.vehicleModel) return;
+        
+        const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg', 'image/webp', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            message.error("Chỉ chấp nhận định dạng ảnh: png, jpg, jpeg, webp, gif.");
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            message.error("Kích thước ảnh tối đa là 5MB.");
+            return;
+        }
+
+        setUploading(true);
+        try {
+            const res = await uploadVehicleImage(userDetail.vehicleModel.id, file);
+            if (res.success && res.data) {
+                message.success("Cập nhật ảnh xe thành công");
+                setUserDetail(prev => prev ? {
+                    ...prev,
+                    vehicleModel: res.data
+                } : null);
+                if (onRefresh) onRefresh();
+            } else {
+                message.error(res.message || "Không thể cập nhật ảnh xe");
+            }
+        } catch (error: any) {
+            message.error(error?.message || "Lỗi khi tải ảnh xe lên");
+        } finally {
+            setUploading(false);
+        }
     };
+
+    const handleVehicleImageDelete = async () => {
+        if (!userDetail || !userDetail.vehicleModel) return;
+        setUploading(true);
+        try {
+            const res = await deleteVehicleImage(userDetail.vehicleModel.id);
+            if (res.success && res.data) {
+                message.success("Đã gỡ ảnh xe");
+                setUserDetail(prev => prev ? {
+                    ...prev,
+                    vehicleModel: res.data
+                } : null);
+                if (onRefresh) onRefresh();
+            } else {
+                message.error(res.message || "Không thể gỡ ảnh xe");
+            }
+        } catch (error: any) {
+            message.error(error?.message || "Lỗi khi gỡ ảnh xe");
+        } finally {
+            setUploading(false);
+        }
+    };
+    // const formatDate = (dateString?: string): string => {
+    //     if (!dateString) return 'Never';
+    //     return new Date(dateString).toLocaleString('vi-VN');
+    // };
 
     const getRoleColor = (role: UserRole): string => {
         switch (role) {
@@ -44,31 +117,43 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
         }
     };
 
-    if (!user) return null;
+    if (!userDetail) return null;
 
     return (
         <Modal
             title={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                    <div style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
-                        color: '#fff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 700,
-                        fontSize: 24,
-                        flexShrink: 0,
-                    }}>
-                        {user.fullName.charAt(0).toUpperCase()}
-                    </div>
+                    {userDetail.avatarUrl ? (
+                        <Avatar
+                            src={userDetail.avatarUrl}
+                            size={56}
+                            style={{
+                                flexShrink: 0,
+                                border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                                boxShadow: isDarkMode ? '0 2px 8px rgba(0, 0, 0, 0.4)' : 'none'
+                            }}
+                        />
+                    ) : (
+                        <div style={{
+                            width: 56,
+                            height: 56,
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 700,
+                            fontSize: 24,
+                            flexShrink: 0,
+                        }}>
+                            {userDetail.fullName.charAt(0).toUpperCase()}
+                        </div>
+                    )}
                     <div>
-                        <Title level={4} style={{ margin: 0, fontSize: 18 }}>{user.fullName}</Title>
+                        <Title level={4} style={{ margin: 0, fontSize: 18 }}>{userDetail.fullName}</Title>
                         <Space size="small" style={{ marginTop: 8 }}>
-                            {user.roles.map((role) => (
+                            {userDetail.roles.map((role) => (
                                 <Tag
                                     key={role}
                                     color={getRoleColor(role)}
@@ -87,8 +172,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     type="primary"
                     icon={<EditOutlined />}
                     onClick={() => {
-                        onEdit(user);
-                        onClose();
+                        onEdit(userDetail);
                     }}
                 >
                     Edit User
@@ -107,13 +191,14 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             padding: '12px 16px',
-                            background: '#F8FAFC',
+                            background: isDarkMode ? '#1e1e24' : '#F8FAFC',
                             borderRadius: 8,
+                            border: isDarkMode ? '1px solid #2d2d34' : 'none'
                         }}>
-                            <Text style={{ fontSize: 13, color: '#6B7280', fontWeight: 500 }}>Account Status</Text>
+                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Account Status</Text>
                             <Badge
-                                status={user.isActive ? 'success' : 'error'}
-                                text={user.isActive ? 'Active' : 'Inactive'}
+                                status={userDetail.isActive ? 'success' : 'error'}
+                                text={userDetail.isActive ? 'Active' : 'Inactive'}
                             />
                         </div>
                         <div style={{
@@ -121,20 +206,21 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             padding: '12px 16px',
-                            background: '#F8FAFC',
+                            background: isDarkMode ? '#1e1e24' : '#F8FAFC',
                             borderRadius: 8,
+                            border: isDarkMode ? '1px solid #2d2d34' : 'none'
                         }}>
-                            <Text style={{ fontSize: 13, color: '#6B7280', fontWeight: 500 }}>Verification Status</Text>
+                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Verification Status</Text>
                             <Space>
-                                {user.isVerified ? (
+                                {userDetail.isVerified ? (
                                     <>
-                                        <CheckCircleOutlined style={{ color: '#059669', fontSize: 18 }} />
-                                        <Text style={{ fontSize: 14, fontWeight: 600, color: '#059669' }}>Verified</Text>
+                                        <CheckCircleOutlined style={{ color: isDarkMode ? '#34D399' : '#059669', fontSize: 18 }} />
+                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#34D399' : '#059669' }}>Verified</Text>
                                     </>
                                 ) : (
                                     <>
-                                        <CloseCircleOutlined style={{ color: '#9CA3AF', fontSize: 18 }} />
-                                        <Text style={{ fontSize: 14, fontWeight: 600, color: '#9CA3AF' }}>Unverified</Text>
+                                        <CloseCircleOutlined style={{ color: isDarkMode ? '#6B7280' : '#9CA3AF', fontSize: 18 }} />
+                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#9CA3AF' : '#9CA3AF' }}>Unverified</Text>
                                     </>
                                 )}
                             </Space>
@@ -149,22 +235,22 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         <UserOutlined style={{ color: '#2563EB' }} /> Contact Information
                     </Title>
                     <Descriptions column={1} size="small">
-                        <Descriptions.Item label="Full Name">{user.fullName}</Descriptions.Item>
+                        <Descriptions.Item label="Full Name">{userDetail.fullName}</Descriptions.Item>
                         <Descriptions.Item label="Email">
-                            {user.email ? (
+                            {userDetail.email ? (
                                 <Space>
                                     <MailOutlined />
-                                    <Text>{user.email}</Text>
+                                    <Text>{userDetail.email}</Text>
                                 </Space>
                             ) : (
                                 <Text type="secondary">Not provided</Text>
                             )}
                         </Descriptions.Item>
                         <Descriptions.Item label="Phone">
-                            {user.phone ? (
+                            {userDetail.phone ? (
                                 <Space>
                                     <PhoneOutlined />
-                                    <Text>{user.phone}</Text>
+                                    <Text>{userDetail.phone}</Text>
                                 </Space>
                             ) : (
                                 <Text type="secondary">Not provided</Text>
@@ -179,26 +265,113 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <Title level={5} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                         <CarOutlined style={{ color: '#2563EB' }} /> Vehicle Information
                     </Title>
-                    <Descriptions column={1} size="small">
-                        <Descriptions.Item label="Vehicle Model">
-                            {user.vehicleModelName ? (
-                                <Space>
-                                    <CarOutlined />
-                                    <Text>{user.vehicleModelName}</Text>
-                                </Space>
+                    {userDetail.vehicleModel ? (
+                        <div style={{
+                            display: 'flex',
+                            gap: 16,
+                            padding: '16px',
+                            background: isDarkMode ? '#1e1e24' : '#F8FAFC',
+                            borderRadius: 8,
+                            border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                            alignItems: 'center',
+                            flexWrap: 'wrap'
+                        }}>
+                            {userDetail.vehicleModel.imageUrl ? (
+                                <div style={{
+                                    width: 100,
+                                    height: 100,
+                                    background: isDarkMode ? '#141414' : '#fff',
+                                    borderRadius: 6,
+                                    border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    padding: 4,
+                                    flexShrink: 0
+                                }}>
+                                    <img
+                                        src={userDetail.vehicleModel.imageUrl}
+                                        alt={userDetail.vehicleModel.modelName}
+                                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                                    />
+                                </div>
                             ) : (
-                                <Text type="secondary">No vehicle registered</Text>
+                                <div style={{
+                                    width: 100,
+                                    height: 100,
+                                    background: isDarkMode ? '#141414' : '#fff',
+                                    borderRadius: 6,
+                                    border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#9CA3AF',
+                                    fontSize: 11,
+                                    flexShrink: 0
+                                }}>
+                                    <CarOutlined style={{ fontSize: 24, marginBottom: 4 }} />
+                                    <span>No Image</span>
+                                </div>
                             )}
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Vehicle ID">
-                            <Text type="secondary">{user.vehicleModelId || 'N/A'}</Text>
-                        </Descriptions.Item>
-                    </Descriptions>
+                            <div style={{ flex: 1, minWidth: 200 }}>
+                                <Descriptions column={1} size="small" style={{ width: '100%' }}>
+                                    <Descriptions.Item label="Brand" labelStyle={{ fontWeight: 600 }}>
+                                        <Text strong>{userDetail.vehicleModel.brand}</Text>
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Model" labelStyle={{ fontWeight: 600 }}>
+                                        <Text strong>{userDetail.vehicleModel.modelName}</Text>
+                                    </Descriptions.Item>
+                                    {userDetail.vehicleModel.batteryCapacityKwh !== undefined && (
+                                        <Descriptions.Item label="Battery Capacity">
+                                            <Text>{userDetail.vehicleModel.batteryCapacityKwh} kWh</Text>
+                                        </Descriptions.Item>
+                                    )}
+                                    {userDetail.vehicleModel.energyConsumptionKwhPerKm !== undefined && (
+                                        <Descriptions.Item label="Energy Consumption">
+                                            <Text>{userDetail.vehicleModel.energyConsumptionKwhPerKm} kWh/km</Text>
+                                        </Descriptions.Item>
+                                    )}
+                                </Descriptions>
+                                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                                    <input
+                                        type="file"
+                                        accept="image/png, image/jpg, image/jpeg, image/webp, image/gif"
+                                        id={`vehicle-image-input-${userDetail.vehicleModel.id}`}
+                                        style={{ display: 'none' }}
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) handleVehicleImageUpload(file);
+                                        }}
+                                    />
+                                    <Button
+                                        size="small"
+                                        loading={uploading}
+                                        onClick={() => document.getElementById(`vehicle-image-input-${userDetail!.vehicleModel!.id}`)?.click()}
+                                    >
+                                        Tải ảnh xe lên
+                                    </Button>
+                                    {userDetail.vehicleModel.imageUrl && (
+                                        <Button
+                                            size="small"
+                                            danger
+                                            loading={uploading}
+                                            onClick={handleVehicleImageDelete}
+                                        >
+                                            Gỡ ảnh xe
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <Text type="secondary">No vehicle registered</Text>
+                    )}
                 </div>
 
                 <Divider />
 
-                <div>
+                {/* <div>
                     <Title level={5} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
                         <ClockCircleOutlined style={{ color: '#2563EB' }} /> Activity Timeline
                     </Title>
@@ -246,7 +419,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             </div>
                         </div>
                     </Space>
-                </div>
+                </div> */}
             </div>
         </Modal>
     );

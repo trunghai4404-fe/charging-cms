@@ -447,8 +447,7 @@ const NotificationsPage = () => {
                 fullName: notification.userName || 'Đang tải...',
                 isVerified: true,
                 isActive: true,
-                roles: ['USER'],
-                createdAt: ''
+                roles: ['USER']
             });
 
             // Fetch user detail for richer presentation
@@ -467,8 +466,7 @@ const NotificationsPage = () => {
                 fullName: `User ID: ${id.slice(0, 8)}...`,
                 isVerified: true,
                 isActive: true,
-                roles: ['USER'] as const,
-                createdAt: ''
+                roles: ['USER'] as const
             }));
             setSelectedGroupUsers(placeholders as any[]);
 
@@ -768,7 +766,7 @@ const NotificationsPage = () => {
                             <div style={{ marginTop: 4 }}>
                                 {record.userId ? (
                                     <Tag color="blue" style={{ fontSize: '9px', margin: 0, borderRadius: '4px' }}>
-                                        <UserOutlined /> To: {record.userName || `User ID: ${record.userId.slice(0, 8)}...`}
+                                        <UserOutlined /> To: {record.userName || `User ID: ${record.userId}`}
                                     </Tag>
                                 ) : record.userIds && record.userIds.length > 0 ? (
                                     <Tag color="purple" style={{ fontSize: '9px', margin: 0, borderRadius: '4px' }}>

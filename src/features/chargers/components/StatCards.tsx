@@ -8,6 +8,7 @@ import {
     ToolOutlined,
     ClockCircleOutlined
 } from '@ant-design/icons';
+import { useAppSelector } from '@/redux/hooks';
 
 const { Text, Title } = Typography;
 
@@ -28,16 +29,53 @@ const getIconForStatus = (status: ChargerStatus) => {
 };
 
 const StatCards = ({ stats }: StatCardsProps) => {
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const statuses = Object.keys(CHARGER_STATUS_MAP) as ChargerStatus[];
 
     return (
-        <Row gutter={[16, 16]} style={{ marginBottom: '16px' }}>
+        <Row gutter={[16, 16]} style={{ marginBottom: '16px', justifyContent: 'center' }}>
             {statuses.map((status) => {
                 const config = CHARGER_STATUS_MAP[status];
                 const count = stats[status] || 0;
 
+                // Adjust colors dynamically for dark mode
+                let bgColor: string = config.bgColor;
+                let textColor: string = config.textColor;
+                let countColor: string = config.countColor;
+
+                if (isDarkMode) {
+                    switch (status) {
+                        case 'AVAILABLE':
+                            bgColor = 'rgba(56, 158, 13, 0.15)';
+                            textColor = '#52c41a';
+                            countColor = '#52c41a';
+                            break;
+                        case 'OCCUPIED':
+                            bgColor = 'rgba(9, 88, 217, 0.15)';
+                            textColor = '#40a9ff';
+                            countColor = '#40a9ff';
+                            break;
+                        case 'OFFLINE':
+                        case 'FAULT':
+                            bgColor = 'rgba(207, 19, 34, 0.15)';
+                            textColor = '#ff4d4f';
+                            countColor = '#ff4d4f';
+                            break;
+                        case 'MAINTENANCE':
+                            bgColor = 'rgba(212, 136, 6, 0.15)';
+                            textColor = '#ffc53d';
+                            countColor = '#ffc53d';
+                            break;
+                        case 'RESERVED':
+                            bgColor = 'rgba(212, 56, 13, 0.15)';
+                            textColor = '#ff7a45';
+                            countColor = '#ff7a45';
+                            break;
+                    }
+                }
+
                 return (
-                    <Col xs={12} sm={8} md={6} lg={4} key={status}>
+                    <Col xs={12} sm={12} md={8} lg={6} key={status}>
                         <Card
                             styles={{
                                 body: {
@@ -45,9 +83,9 @@ const StatCards = ({ stats }: StatCardsProps) => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '16px',
-                                    backgroundColor: config.bgColor,
+                                    backgroundColor: bgColor,
                                     borderRadius: '8px',
-                                    border: `1px solid ${config.countColor}40`,
+                                    border: isDarkMode ? `1px solid ${countColor}60` : `1px solid ${config.countColor}40`,
                                     justifyContent: 'space-between'
                                 }
                             }}
@@ -55,7 +93,7 @@ const StatCards = ({ stats }: StatCardsProps) => {
                         >
                             <div style={{
                                 fontSize: '40px',
-                                color: config.countColor,
+                                color: countColor,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center'
@@ -63,10 +101,10 @@ const StatCards = ({ stats }: StatCardsProps) => {
                                 {getIconForStatus(status)}
                             </div>
                             <div style={{ display: 'flex', textAlign: 'right', flexDirection: 'column' }}>
-                                <Text style={{ color: config.textColor, fontSize: '13px', fontWeight: 500 }}>
+                                <Text style={{ color: textColor, fontSize: '13px', fontWeight: 500 }}>
                                     {config.text}
                                 </Text>
-                                <Title level={2} style={{ margin: 0, color: config.countColor, lineHeight: 1.2 }}>
+                                <Title level={2} style={{ margin: 0, color: countColor, lineHeight: 1.2 }}>
                                     {count}
                                 </Title>
                             </div>

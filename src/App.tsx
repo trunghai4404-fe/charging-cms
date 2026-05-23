@@ -12,11 +12,14 @@ import ChargerPage from '@/features/chargers/pages/charger';
 import ChargingSessionsPage from '@/features/chargingSessions/pages/ChargingSessionsPage';
 import ChargingSessionDetail from '@/features/chargingSessions/pages/ChargingSessionDetail';
 import UsersPage from '@/features/users/UsersPage';
+import ProfilePage from '@/features/users/ProfilePage';
+import VehiclesPage from '@/features/vehicles/pages/VehiclesPage';
 import NotificationsPage from '@/features/notifications/NotificationsPage';
 import InvoicePage from '@/features/invoices/pages/invoice';
 import InvoiceDetailPage from '@/features/invoices/pages/InvoiceDetailPage';
 import LoyaltyPage from '@/features/loyalty/pages/LoyaltyPage';
 import AnalyticsPage from '@/features/analytics/pages/AnalyticsPage';
+import PricingPage from '@/features/pricing/pages/PricingPage';
 
 function App() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
@@ -26,6 +29,7 @@ function App() {
       document.documentElement.setAttribute('data-theme', 'dark');
       document.documentElement.classList.add('dark');
     } else {
+      document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.classList.remove('dark');
     }
@@ -77,11 +81,14 @@ function App() {
             <Route path="sessions" element={<ChargingSessionsPage />} />
             <Route path="sessions/view/:id" element={<ChargingSessionDetail />} />
             <Route path="users" element={<UsersPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="vehicles" element={<VehiclesPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="invoices" element={<InvoicePage />} />
             <Route path="invoices/view/:id" element={<InvoiceDetailPage />} />
             <Route path="loyalty" element={<LoyaltyPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="pricing" element={<PricingPage />} />
           </Route>
 
           {/* Catch all route */}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Form, Switch, Checkbox, Button, Typography, Space, Alert, Divider } from 'antd';
 import { UserSwitchOutlined, SafetyOutlined } from '@ant-design/icons';
 import type { UserDetail, UserRole } from '../types/user';
+import { useAppSelector } from '@/redux/hooks';
 
 const { Title, Text } = Typography;
 
@@ -26,6 +27,7 @@ const UserForm: React.FC<UserFormProps> = ({
     onSave,
     onClose,
 }) => {
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const [form] = Form.useForm();
     const [isActive, setIsActive] = useState<boolean>(true);
     const [selectedRoles, setSelectedRoles] = useState<UserRole[]>([]);
@@ -122,7 +124,7 @@ const UserForm: React.FC<UserFormProps> = ({
                 />
 
                 <Form form={form} layout="vertical">
-                    <Divider style={{ margin: '16px 0', color: '#6B7280', fontSize: 13, fontWeight: 600 }}>
+                    <Divider style={{ margin: '16px 0', color: isDarkMode ? '#9CA3AF' : '#6B7280', fontSize: 13, fontWeight: 600 }}>
                         <UserSwitchOutlined style={{ color: '#2563EB', marginRight: 6 }} /> Account Status
                     </Divider>
 
@@ -136,7 +138,7 @@ const UserForm: React.FC<UserFormProps> = ({
                         />
                     </Form.Item>
 
-                    <Divider style={{ margin: '16px 0', color: '#6B7280', fontSize: 13, fontWeight: 600 }}>
+                    <Divider style={{ margin: '16px 0', color: isDarkMode ? '#9CA3AF' : '#6B7280', fontSize: 13, fontWeight: 600 }}>
                         <SafetyOutlined style={{ color: '#2563EB', marginRight: 6 }} /> User Roles
                     </Divider>
 
@@ -159,10 +161,10 @@ const UserForm: React.FC<UserFormProps> = ({
                                             padding: '14px 16px',
                                             border: selectedRoles.includes(role.value)
                                                 ? '2px solid #2563EB'
-                                                : '2px solid #E9ECEF',
+                                                : isDarkMode ? '2px solid #2d2d34' : '2px solid #E9ECEF',
                                             borderRadius: 8,
                                             cursor: 'pointer',
-                                            background: selectedRoles.includes(role.value) ? '#EFF6FF' : 'transparent',
+                                            background: selectedRoles.includes(role.value) ? (isDarkMode ? 'rgba(37, 99, 235, 0.15)' : '#EFF6FF') : 'transparent',
                                         }}
                                     >
                                         <Checkbox value={role.value} style={{ display: 'flex', alignItems: 'center' }}>
@@ -181,8 +183,9 @@ const UserForm: React.FC<UserFormProps> = ({
                 <div style={{
                     marginTop: 20,
                     padding: '12px 16px',
-                    background: '#F1F5F9',
+                    background: isDarkMode ? '#1e1e24' : '#F1F5F9',
                     borderRadius: 8,
+                    border: isDarkMode ? '1px solid #2d2d34' : 'none',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,

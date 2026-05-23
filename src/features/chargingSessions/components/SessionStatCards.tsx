@@ -3,7 +3,6 @@ import {
     PlayCircleOutlined,
     PauseCircleOutlined,
     CheckCircleOutlined,
-    CloseCircleOutlined,
     FileTextOutlined,
 } from '@ant-design/icons';
 import { CHARGING_SESSION_STATUS_MAP, type ChargingSessionStatus } from '../types/chargingSessions';
@@ -22,7 +21,7 @@ const getIconForStatus = (status: ChargingSessionStatus) => {
         // case 'STOPPED': return <StopOutlined />;
         case 'BILLED': return <CheckCircleOutlined />;
         case 'COMPLETE': return <CheckCircleOutlined />;
-        case 'FAILED': return <CloseCircleOutlined />;
+        // case 'FAILED': return <CloseCircleOutlined />;
         // case 'CANCALLED': return <HistoryOutlined />;
         default: return <FileTextOutlined />;
     }
@@ -34,12 +33,12 @@ const SessionStatCards = ({ stats }: SessionStatCardsProps) => {
     return (
         <Row gutter={[24, 24]} style={{ marginBottom: '24px', justifyContent: 'center' }}>
             {statuses.map((status) => {
-                if (status === 'STOPPED' || status === 'CANCELLED' || status === 'CREATED') return null;
+                if (status === 'STOPPED' || status === 'CANCELLED' || status === 'CREATED' || status === 'FAILED') return null;
                 const config = CHARGING_SESSION_STATUS_MAP[status];
                 const count = stats[status] || 0;
 
                 return (
-                    <Col xs={12} sm={8} md={4} lg={4} key={status}>
+                    <Col xs={12} sm={12} md={8} lg={6} key={status}>
                         <Card
                             styles={{
                                 body: {

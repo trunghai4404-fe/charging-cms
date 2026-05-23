@@ -20,14 +20,21 @@ export interface UserDetail {
     phone?: string;
     email?: string;
     fullName: string;
+    avatarUrl?: string | null;
     isVerified: boolean;
     isActive: boolean;
     roles: UserRole[];
-    createdAt: string;
-    updatedAt?: string;
-    lastLoginAt?: string;
-    vehicleModelId?: string;
-    vehicleModelName?: string;
+    lastLoginAt?: string | null;
+    vehicleModel?: VehicleModel;
+}
+
+export interface VehicleModel {
+    id: string;
+    brand: string;
+    modelName: string;
+    batteryCapacityKwh?: number;
+    energyConsumptionKwhPerKm?: number;
+    imageUrl?: string;
 }
 
 export interface UpdateUserStatusRequest {

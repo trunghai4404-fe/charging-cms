@@ -10,6 +10,8 @@ import {
   LeftOutlined,
   GiftOutlined,
   BarChartOutlined,
+  PercentageOutlined,
+  CarOutlined,
 } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -48,9 +50,19 @@ const AppSidebar = () => {
       label: 'Người dùng',
     },
     {
+      key: '/vehicles',
+      icon: <CarOutlined />,
+      label: 'Quản lý xe',
+    },
+    {
       key: '/invoices',
       icon: <FileTextOutlined />,
       label: 'Hóa đơn',
+    },
+    {
+      key: '/pricing',
+      icon: <PercentageOutlined />,
+      label: 'Cấu hình giá',
     },
     {
       key: '/notifications',

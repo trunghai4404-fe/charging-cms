@@ -10,6 +10,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+import { useAppSelector } from '@/redux/hooks';
 
 let DefaultIcon = L.icon({
     iconUrl: icon,
@@ -20,6 +21,7 @@ let DefaultIcon = L.icon({
 const StationDetail = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { isDarkMode } = useAppSelector((state) => state.theme);
 
     const [station, setStation] = useState<Station | null>(null);
     const [chargers, setChargers] = useState<Charger[]>([]);
@@ -149,7 +151,8 @@ const StationDetail = () => {
             style={{
                 background: token.colorBgContainer,
                 borderRadius: token.borderRadiusLG,
-                boxShadow: token.boxShadowSecondary,
+                boxShadow: isDarkMode ? '0 4px 15px rgba(0, 0, 0, 0.4)' : token.boxShadowSecondary,
+                border: isDarkMode ? '1px solid #303030' : 'none'
             }}
             styles={{
                 body: {
@@ -183,21 +186,36 @@ const StationDetail = () => {
                 <Col span={12}>
                     <Row gutter={16}>
                         <Col span={12}>
-                            <Card>
+                            <Card
+                                style={{
+                                    borderRadius: '12px',
+                                    boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                                    border: isDarkMode ? '1px solid #334155' : '1px solid #BAE6FD',
+                                    background: isDarkMode ? 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)' : 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)'
+                                }}
+                            >
                                 <Statistic
-                                    title="Tổng máy sạc"
+                                    title={<span style={{ color: isDarkMode ? '#38BDF8' : '#0369A1', fontWeight: 600 }}>Tổng máy sạc</span>}
                                     value={station.totalChargers}
-                                    prefix={<ThunderboltOutlined />}
+                                    prefix={<ThunderboltOutlined style={{ color: isDarkMode ? '#38BDF8' : '#0284C7' }} />}
+                                    valueStyle={{ color: isDarkMode ? '#38BDF8' : '#0369A1', fontWeight: 700 }}
                                 />
                             </Card>
                         </Col>
 
                         <Col span={12}>
-                            <Card>
+                            <Card
+                                style={{
+                                    borderRadius: '12px',
+                                    boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                                    border: isDarkMode ? '1px solid #166534' : '1px solid #BBF7D0',
+                                    background: isDarkMode ? 'linear-gradient(135deg, #052E16 0%, #14532D 100%)' : 'linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)'
+                                }}
+                            >
                                 <Statistic
-                                    title="Máy khả dụng"
+                                    title={<span style={{ color: isDarkMode ? '#4ADE80' : '#15803D', fontWeight: 600 }}>Máy khả dụng</span>}
                                     value={station.availableChargers}
-                                    valueStyle={{ color: token.colorSuccess }}
+                                    valueStyle={{ color: isDarkMode ? '#4ADE80' : '#15803D', fontWeight: 700 }}
                                 />
                             </Card>
                         </Col>
@@ -206,6 +224,9 @@ const StationDetail = () => {
                         title="Thông tin trạm sạc"
                         style={{
                             marginTop: 16,
+                            borderRadius: '12px',
+                            boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
                         }}
                     >
                         <Descriptions
@@ -238,12 +259,14 @@ const StationDetail = () => {
                         title="Vị trí trên bản đồ"
                         style={{
                             height: '100%',
-                            borderRadius: token.borderRadiusLG,
+                            borderRadius: '12px',
+                            boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                            border: isDarkMode ? '1px solid #303030' : 'none'
                         }}
                     >
                         <div
                             ref={mapRef}
-                            style={{ width: '100%', height: 250, borderRadius: token.borderRadiusLG, zIndex: 1 }}
+                            style={{ width: '100%', height: 250, borderRadius: '12px', zIndex: 1 }}
                         />
                     </Card>
                 </Col>
@@ -251,7 +274,12 @@ const StationDetail = () => {
 
             <Card
                 title="Danh sách thiết bị sạc"
-                style={{ marginTop: 16 }}
+                style={{
+                    marginTop: 16,
+                    borderRadius: '12px',
+                    boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                    border: isDarkMode ? '1px solid #303030' : 'none'
+                }}
             >
                 <Table
                     dataSource={chargers}

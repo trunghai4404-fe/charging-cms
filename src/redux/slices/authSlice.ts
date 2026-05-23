@@ -7,6 +7,7 @@ export interface User {
   phone?: string;
   email?: string;
   fullName?: string;
+  avatarUrl?: string | null;
   isVerified: boolean;
   isActive: boolean;
   roles: string[];

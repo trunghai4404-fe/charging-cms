@@ -18,6 +18,7 @@ import type { InvoiceItem, InvoiceParams } from '../types/invoices';
 import { getAllInvoices } from '../services/invoice.services';
 import { getUsers } from '@/features/users/services/user.services';
 import type { UserDetail } from '@/features/users/types/user';
+import { useAppSelector } from '@/redux/hooks';
 
 const { Text, Title } = Typography;
 const { RangePicker } = DatePicker;
@@ -38,6 +39,7 @@ function useDebounce<T>(value: T, delay: number): T {
 
 export default function InvoicePage() {
     const navigate = useNavigate();
+    const { isDarkMode } = useAppSelector((state) => state.theme);
 
     // State
     const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
@@ -216,7 +218,7 @@ export default function InvoicePage() {
                         <Button
                             size="small"
                             type="text"
-                            icon={<CopyOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />}
+                            icon={<CopyOutlined style={{ fontSize: '12px', color: isDarkMode ? '#a6a6a6' : '#8c8c8c' }} />}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleCopyText(id, 'Mã hóa đơn');
@@ -268,7 +270,7 @@ export default function InvoicePage() {
                             <Button
                                 size="small"
                                 type="text"
-                                icon={<CopyOutlined style={{ fontSize: '11px', color: '#bfbfbf' }} />}
+                                icon={<CopyOutlined style={{ fontSize: '11px', color: isDarkMode ? '#a6a6a6' : '#bfbfbf' }} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleCopyText(sessionId, 'Mã phiên sạc');
@@ -285,7 +287,7 @@ export default function InvoicePage() {
             key: 'amount',
             align: 'right' as const,
             render: (amount: number, record: InvoiceItem) => (
-                <Text strong style={{ color: '#1E40AF', fontSize: '14px' }}>
+                <Text strong style={{ color: isDarkMode ? '#60A5FA' : '#1E40AF', fontSize: '14px' }}>
                     {formatCurrency(amount, record.currency)}
                 </Text>
             )
@@ -316,7 +318,7 @@ export default function InvoicePage() {
             key: 'paidAt',
             render: (paidAt: string) => {
                 if (!paidAt) return <Text type="secondary">—</Text>;
-                return <Text style={{ fontSize: '13px', color: '#059669' }}>{formatDateTime(paidAt)}</Text>;
+                return <Text style={{ fontSize: '13px', color: isDarkMode ? '#34D399' : '#059669' }}>{formatDateTime(paidAt)}</Text>;
             }
         },
         {
@@ -330,7 +332,7 @@ export default function InvoicePage() {
                         type="primary"
                         shape="circle"
                         icon={<EyeOutlined />}
-                        style={{ backgroundColor: '#2563EB', borderColor: '#2563EB' }}
+                        style={{ backgroundColor: isDarkMode ? '#3B82F6' : '#2563EB', borderColor: isDarkMode ? '#3B82F6' : '#2563EB' }}
                         onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/invoices/view/${record.id}`);
@@ -351,29 +353,29 @@ export default function InvoicePage() {
                         styles={{ body: { padding: '20px' } }}
                         style={{
                             borderRadius: '16px',
-                            background: 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)',
-                            boxShadow: '0 4px 15px rgba(3, 105, 161, 0.08)',
-                            border: '1px solid #BAE6FD',
+                            background: isDarkMode ? 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)' : 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)',
+                            boxShadow: isDarkMode ? '0 4px 15px rgba(0, 0, 0, 0.4)' : '0 4px 15px rgba(3, 105, 161, 0.08)',
+                            border: isDarkMode ? '1px solid #334155' : '1px solid #BAE6FD',
                         }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                             <div style={{
-                                background: '#FFFFFF',
+                                background: isDarkMode ? '#0F172A' : '#FFFFFF',
                                 width: '48px',
                                 height: '48px',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: '0 4px 10px rgba(3, 105, 161, 0.12)'
+                                boxShadow: isDarkMode ? 'none' : '0 4px 10px rgba(3, 105, 161, 0.12)'
                             }}>
-                                <FileTextOutlined style={{ color: '#0284C7', fontSize: '22px' }} />
+                                <FileTextOutlined style={{ color: isDarkMode ? '#38BDF8' : '#0284C7', fontSize: '22px' }} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ color: '#0369A1', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <span style={{ color: isDarkMode ? '#38BDF8' : '#0369A1', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                     Tổng số hóa đơn
                                 </span>
-                                <span style={{ color: '#0369A1', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
+                                <span style={{ color: isDarkMode ? '#38BDF8' : '#0369A1', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
                                     {total}
                                 </span>
                             </div>
@@ -386,29 +388,29 @@ export default function InvoicePage() {
                         styles={{ body: { padding: '20px' } }}
                         style={{
                             borderRadius: '16px',
-                            background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
-                            boxShadow: '0 4px 15px rgba(4, 120, 87, 0.08)',
-                            border: '1px solid #A7F3D0',
+                            background: isDarkMode ? 'linear-gradient(135deg, #022C22 0%, #064E3B 100%)' : 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+                            boxShadow: isDarkMode ? '0 4px 15px rgba(0, 0, 0, 0.4)' : '0 4px 15px rgba(4, 120, 87, 0.08)',
+                            border: isDarkMode ? '1px solid #065F46' : '1px solid #A7F3D0',
                         }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                             <div style={{
-                                background: '#FFFFFF',
+                                background: isDarkMode ? '#022C22' : '#FFFFFF',
                                 width: '48px',
                                 height: '48px',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: '0 4px 10px rgba(4, 120, 87, 0.12)'
+                                boxShadow: isDarkMode ? 'none' : '0 4px 10px rgba(4, 120, 87, 0.12)'
                             }}>
-                                <DollarOutlined style={{ color: '#059669', fontSize: '22px' }} />
+                                <DollarOutlined style={{ color: isDarkMode ? '#34D399' : '#059669', fontSize: '22px' }} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ color: '#047857', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <span style={{ color: isDarkMode ? '#34D399' : '#047857', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                     Tổng doanh thu
                                 </span>
-                                <span style={{ color: '#047857', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
+                                <span style={{ color: isDarkMode ? '#34D399' : '#047857', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
                                     {formatCurrency(statsSummary.revenue)}
                                 </span>
                             </div>
@@ -421,29 +423,29 @@ export default function InvoicePage() {
                         styles={{ body: { padding: '20px' } }}
                         style={{
                             borderRadius: '16px',
-                            background: 'linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)',
-                            boxShadow: '0 4px 15px rgba(21, 128, 61, 0.08)',
-                            border: '1px solid #BBF7D0',
+                            background: isDarkMode ? 'linear-gradient(135deg, #052E16 0%, #14532D 100%)' : 'linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%)',
+                            boxShadow: isDarkMode ? '0 4px 15px rgba(0, 0, 0, 0.4)' : '0 4px 15px rgba(21, 128, 61, 0.08)',
+                            border: isDarkMode ? '1px solid #166534' : '1px solid #BBF7D0',
                         }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                             <div style={{
-                                background: '#FFFFFF',
+                                background: isDarkMode ? '#052E16' : '#FFFFFF',
                                 width: '48px',
                                 height: '48px',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: '0 4px 10px rgba(21, 128, 61, 0.12)'
+                                boxShadow: isDarkMode ? 'none' : '0 4px 10px rgba(21, 128, 61, 0.12)'
                             }}>
-                                <CheckCircleOutlined style={{ color: '#16A34A', fontSize: '22px' }} />
+                                <CheckCircleOutlined style={{ color: isDarkMode ? '#4ADE80' : '#16A34A', fontSize: '22px' }} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ color: '#15803D', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <span style={{ color: isDarkMode ? '#4ADE80' : '#15803D', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                     Đã thanh toán
                                 </span>
-                                <span style={{ color: '#15803D', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
+                                <span style={{ color: isDarkMode ? '#4ADE80' : '#15803D', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
                                     {statsSummary.totalPaid}
                                 </span>
                             </div>
@@ -456,29 +458,29 @@ export default function InvoicePage() {
                         styles={{ body: { padding: '20px' } }}
                         style={{
                             borderRadius: '16px',
-                            background: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)',
-                            boxShadow: '0 4px 15px rgba(180, 83, 9, 0.08)',
-                            border: '1px solid #FDE68A',
+                            background: isDarkMode ? 'linear-gradient(135deg, #451A03 0%, #78350F 100%)' : 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)',
+                            boxShadow: isDarkMode ? '0 4px 15px rgba(0, 0, 0, 0.4)' : '0 4px 15px rgba(180, 83, 9, 0.08)',
+                            border: isDarkMode ? '1px solid #92400E' : '1px solid #FDE68A',
                         }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                             <div style={{
-                                background: '#FFFFFF',
+                                background: isDarkMode ? '#78350F' : '#FFFFFF',
                                 width: '48px',
                                 height: '48px',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: '0 4px 10px rgba(180, 83, 9, 0.12)'
+                                boxShadow: isDarkMode ? 'none' : '0 4px 10px rgba(180, 83, 9, 0.12)'
                             }}>
-                                <ClockCircleOutlined style={{ color: '#D97706', fontSize: '22px' }} />
+                                <ClockCircleOutlined style={{ color: isDarkMode ? '#FBBF24' : '#D97706', fontSize: '22px' }} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ color: '#B45309', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <span style={{ color: isDarkMode ? '#FBBF24' : '#B45309', fontWeight: 600, fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                     Chờ thanh toán
                                 </span>
-                                <span style={{ color: '#B45309', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
+                                <span style={{ color: isDarkMode ? '#FBBF24' : '#B45309', fontWeight: 800, fontSize: '28px', lineHeight: 1.2, marginTop: '4px' }}>
                                     {statsSummary.totalUnpaid}
                                 </span>
                             </div>
@@ -491,7 +493,7 @@ export default function InvoicePage() {
             <Card
                 title={
                     <Space size={10}>
-                        <FileTextOutlined style={{ color: '#2563EB', fontSize: '20px' }} />
+                        <FileTextOutlined style={{ color: isDarkMode ? '#60A5FA' : '#2563EB', fontSize: '20px' }} />
                         <Title level={4} style={{ margin: 0 }}>Quản lý hóa đơn</Title>
                     </Space>
                 }
@@ -506,20 +508,20 @@ export default function InvoicePage() {
                     </Button>
                 }
                 styles={{ body: { padding: '20px' } }}
-                style={{ borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: 'none' }}
+                style={{ borderRadius: '12px', boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)', border: isDarkMode ? '1px solid #303030' : 'none' }}
             >
                 {/* Advanced Filter Toolbar */}
                 <div style={{
                     marginBottom: '20px',
                     padding: '16px',
-                    backgroundColor: '#F9FAFB',
+                    backgroundColor: isDarkMode ? '#1e1e24' : '#F9FAFB',
                     borderRadius: '8px',
-                    border: '1px solid #F3F4F6',
+                    border: isDarkMode ? '1px solid #2d2d34' : '1px solid #F3F4F6',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '12px'
                 }}>
-                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#4B5563' }}>Bộ lọc tìm kiếm</div>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: isDarkMode ? '#9CA3AF' : '#4B5563' }}>Bộ lọc tìm kiếm</div>
                     <Row gutter={[12, 12]} align="middle">
                         {/* User search filter */}
                         <Col xs={24} sm={12} md={7}>

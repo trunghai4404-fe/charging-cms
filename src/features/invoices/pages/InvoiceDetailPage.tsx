@@ -330,7 +330,7 @@ export default function InvoiceDetailPage() {
                     </Card>
 
                     {/* Payment Transaction Details Card */}
-                    {invoice.payment && (
+                    {invoice.payment.paymentStatus === 'SUCCESS' && (
                         <Card
                             className="no-print"
                             title={

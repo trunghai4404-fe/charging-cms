@@ -48,6 +48,8 @@ import {
     getVoucherTemplates,
     getMembershipTiers
 } from '../services/loyalty.services';
+import { getUserById } from '@/features/users/services/user.services';
+import type { UserDetail } from '@/features/users/types/user';
 import dayjs from 'dayjs';
 import { mapNameTier } from '../constants/constatnts';
 
@@ -86,6 +88,7 @@ export const VoucherExchangeTab = () => {
     const [redemptionsLoading, setRedemptionsLoading] = useState(false);
     const [userIdSearch, setUserIdSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('');
+    const [userMap, setUserMap] = useState<Record<string, UserDetail>>({});
 
     // ==========================================
     // DATA FETCHING
@@ -109,6 +112,40 @@ export const VoucherExchangeTab = () => {
         }
     };
 
+    const fetchUserDetailsForIds = async (userIds: string[]) => {
+        const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
+        const missingIds = uniqueIds.filter(id => !userMap[id]);
+        if (missingIds.length === 0) return;
+
+        try {
+            const fetchedUsers = await Promise.all(
+                missingIds.map(async (id) => {
+                    try {
+                        const res = await getUserById(id);
+                        if (res.success && res.data) {
+                            return res.data;
+                        }
+                    } catch (err) {
+                        console.error(`Failed to fetch user ${id}`, err);
+                    }
+                    return null;
+                })
+            );
+
+            setUserMap(prev => {
+                const next = { ...prev };
+                fetchedUsers.forEach(u => {
+                    if (u) {
+                        next[u.id] = u;
+                    }
+                });
+                return next;
+            });
+        } catch (error) {
+            console.error('Error fetching user details:', error);
+        }
+    };
+
     const fetchRedemptions = async () => {
         setRedemptionsLoading(true);
         try {
@@ -119,8 +156,12 @@ export const VoucherExchangeTab = () => {
                 status: statusFilter || undefined
             });
             if (res.success && res.data) {
-                setRedemptions(res.data.items || []);
+                const items = res.data.items || [];
+                setRedemptions(items);
                 setRedemptionsTotal(res.data.total || 0);
+
+                const ids = items.map(item => item.userId).filter(Boolean);
+                fetchUserDetailsForIds(ids);
             }
         } catch (error) {
             console.error(error);
@@ -422,16 +463,23 @@ export const VoucherExchangeTab = () => {
         {
             title: 'Thành viên',
             key: 'user',
-            render: (_: any, record: VoucherRedemption) => (
-                <Space>
-                    <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#4f46e5' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontWeight: 600, fontSize: '12px' }}>{record.userFullName || 'Thành viên'}</span>
-                        <span style={{ fontSize: '10.5px', color: '#64748b' }}>Email: {record.userEmail || 'N/A'}</span>
-                        <span style={{ fontSize: '9px', color: '#94a3b8' }}>ID: {record.userId}</span>
-                    </div>
-                </Space>
-            )
+            render: (_: any, record: VoucherRedemption) => {
+                const cachedUser = userMap[record.userId];
+                return (
+                    <Space>
+                        <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#4f46e5' }} />
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                                {cachedUser?.fullName || record.userFullName || 'Thành viên'}
+                            </span>
+                            <span style={{ fontSize: '10.5px', color: '#64748b' }}>
+                                Email: {cachedUser?.email || record.userEmail || 'N/A'}
+                            </span>
+                            <span style={{ fontSize: '9px', color: '#94a3b8' }}>ID: {record.userId}</span>
+                        </div>
+                    </Space>
+                );
+            }
         },
         {
             title: 'Gói quy đổi',
@@ -573,9 +621,9 @@ export const VoucherExchangeTab = () => {
                                     onChange={(val) => setStatusFilter(val)}
                                     allowClear
                                 >
-                                    <Select.Option value="SUCCESS">Thành công (SUCCESS)</Select.Option>
-                                    <Select.Option value="FAILED">Thất bại (FAILED)</Select.Option>
-                                    <Select.Option value="CANCELLED">Đã hủy (CANCELLED)</Select.Option>
+                                    <Select.Option value="SUCCESS">Thành công</Select.Option>
+                                    <Select.Option value="FAILED">Thất bại</Select.Option>
+                                    <Select.Option value="CANCELLED">Đã hủy</Select.Option>
                                 </Select>
                             </Col>
                         </Row>

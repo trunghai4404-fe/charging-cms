@@ -39,12 +39,14 @@ import {
     getPointTransactions,
     getMembershipTiers
 } from '../services/loyalty.services';
-import { getUsers } from '@/features/users/services/user.services';
+import { getUsers, getUserById } from '@/features/users/services/user.services';
 import type { UserDetail } from '@/features/users/types/user';
+import { useAppSelector } from '@/redux/hooks';
 
 const { Text } = Typography;
 
 export const UserMembershipsTab = () => {
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     // Lists & Pagination
     const [memberships, setMemberships] = useState<UserMembership[]>([]);
     const [total, setTotal] = useState(0);
@@ -83,6 +85,41 @@ export const UserMembershipsTab = () => {
 
     // General Submitting states
     const [submitting, setSubmitting] = useState(false);
+    const [userMap, setUserMap] = useState<Record<string, UserDetail>>({});
+
+    const fetchUserDetailsForIds = async (userIds: string[]) => {
+        const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
+        const missingIds = uniqueIds.filter(id => !userMap[id]);
+        if (missingIds.length === 0) return;
+
+        try {
+            const fetchedUsers = await Promise.all(
+                missingIds.map(async (id) => {
+                    try {
+                        const res = await getUserById(id);
+                        if (res.success && res.data) {
+                            return res.data;
+                        }
+                    } catch (err) {
+                        console.error(`Failed to fetch user ${id}`, err);
+                    }
+                    return null;
+                })
+            );
+            
+            setUserMap(prev => {
+                const next = { ...prev };
+                fetchedUsers.forEach(u => {
+                    if (u) {
+                        next[u.id] = u;
+                    }
+                });
+                return next;
+            });
+        } catch (error) {
+            console.error('Error fetching user details:', error);
+        }
+    };
 
     const fetchMemberships = async () => {
         setLoading(true);
@@ -93,8 +130,12 @@ export const UserMembershipsTab = () => {
                 userId: userIdSearch.trim() || undefined
             });
             if (res.success && res.data) {
-                setMemberships(res.data.items || []);
+                const items = res.data.items || [];
+                setMemberships(items);
                 setTotal(res.data.total || 0);
+
+                const ids = items.map(item => item.userId).filter(Boolean);
+                fetchUserDetailsForIds(ids);
             }
         } catch (error) {
             console.error(error);
@@ -294,16 +335,42 @@ export const UserMembershipsTab = () => {
         {
             title: 'Thành viên',
             key: 'user',
-            render: (_: any, record: UserMembership) => (
-                <Space>
-                    <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#2563eb' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontWeight: 600, fontSize: '13px' }}>{record.userFullName || 'Thành viên mới'}</span>
-                        <span style={{ fontSize: '11px', color: '#64748b' }}>Email: {record.userEmail || 'N/A'}</span>
-                        <span style={{ fontSize: '10px', color: '#94a3b8' }}>ID: {record.userId}</span>
-                    </div>
-                </Space>
-            )
+            render: (_: any, record: UserMembership) => {
+                const cachedUser = userMap[record.userId];
+                const displayName = cachedUser?.fullName || record.userFullName || 'Thành viên mới';
+                return (
+                    <Space>
+                        {cachedUser?.avatarUrl ? (
+                            <Avatar
+                                src={cachedUser.avatarUrl}
+                                style={{
+                                    border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                                    boxShadow: isDarkMode ? '0 2px 6px rgba(0, 0, 0, 0.3)' : 'none'
+                                }}
+                            />
+                        ) : (
+                            <Avatar
+                                style={{
+                                    background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+                                    fontWeight: 600,
+                                    color: '#ffffff'
+                                }}
+                            >
+                                {displayName.charAt(0).toUpperCase()}
+                            </Avatar>
+                        )}
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontWeight: 600, fontSize: '13px' }}>
+                                {displayName}
+                            </span>
+                            <span style={{ fontSize: '11px', color: '#64748b' }}>
+                                Email: {cachedUser?.email || record.userEmail || 'N/A'}
+                            </span>
+                            <span style={{ fontSize: '10px', color: '#94a3b8' }}>ID: {record.userId}</span>
+                        </div>
+                    </Space>
+                );
+            }
         },
         {
             title: 'Hạng',
@@ -622,7 +689,7 @@ export const UserMembershipsTab = () => {
             >
                 {selectedUserForAdjust && (
                     <div style={{ padding: '8px 12px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', marginBottom: 16 }}>
-                        <div>Thành viên: <Text strong>{selectedUserForAdjust.userFullName}</Text></div>
+                        <div>Thành viên: <Text strong>{userMap[selectedUserForAdjust.userId]?.fullName || selectedUserForAdjust.userFullName}</Text></div>
                         <div>Số dư hiện có: <Text strong style={{ color: '#0369a1' }}>{selectedUserForAdjust.currentPoints.toLocaleString('vi-VN')} điểm</Text></div>
                     </div>
                 )}
@@ -657,7 +724,7 @@ export const UserMembershipsTab = () => {
                 title={
                     <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
                         <HistoryOutlined />
-                        <span>Lịch sử biến động điểm: {selectedUserForHistory?.userFullName}</span>
+                        <span>Lịch sử biến động điểm: {userMap[selectedUserForHistory?.userId || '']?.fullName || selectedUserForHistory?.userFullName}</span>
                     </Space>
                 }
                 open={historyModalOpen}

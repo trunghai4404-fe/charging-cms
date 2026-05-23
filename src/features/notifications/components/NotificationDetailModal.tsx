@@ -84,7 +84,7 @@ const NotificationDetailModal: React.FC<NotificationDetailModalProps> = ({
                                 <div style={{ textAlign: 'right', maxWidth: '70%' }}>
                                     {notification.userId ? (
                                         <Tag color="blue" icon={<UserOutlined />} style={{ margin: 0, borderRadius: '4px' }}>
-                                            {notification.userName || `User ID: ${notification.userId.slice(0, 8)}...`}
+                                            {notification.userName || `User ID: ${notification.userId}`}
                                         </Tag>
                                     ) : notification.userIds && notification.userIds.length > 0 ? (
                                         <Space direction="vertical" align="end" size={4}>

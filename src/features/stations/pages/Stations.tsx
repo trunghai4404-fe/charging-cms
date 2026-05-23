@@ -9,9 +9,11 @@ import { useDebounce } from '@/hooks/useDebounceSearch';
 import Filters from '@/features/stations/components/Filters';
 import { createStation, getListStation, updateStation, updateStationStatus } from '@/features/stations/services/station.services';
 import { DrawerEditStation } from '@/features/stations/components/DrawerEditStation';
+import { useAppSelector } from '@/redux/hooks';
 
 const StationsPage = () => {
     const navigate = useNavigate();
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const [stations, setStations] = useState<Station[]>([]);
     const [openDrawer, setOpenDrawer] = useState(false);
     const [editingStation, setEditingStation] = useState<Station | null>(null);
@@ -239,15 +241,23 @@ const StationsPage = () => {
     };
 
     return (
-        <Card title="Danh sách trạm sạc" extra={
-            <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => handleCreate()}
-            >
-                Thêm trạm sạc
-            </Button>
-        }>
+        <Card
+            title="Danh sách trạm sạc"
+            extra={
+                <Button
+                    type="primary"
+                    icon={<PlusOutlined />}
+                    onClick={() => handleCreate()}
+                >
+                    Thêm trạm sạc
+                </Button>
+            }
+            style={{
+                borderRadius: '12px',
+                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                border: isDarkMode ? '1px solid #303030' : 'none'
+            }}
+        >
 
             <Filters search={search} status={status} onSearchChange={setSearch} onStatusChange={setStatus} />
             <Table

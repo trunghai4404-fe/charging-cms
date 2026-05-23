@@ -120,7 +120,7 @@ export default function LoyaltyPage() {
                 boxShadow: '0 4px 20px rgba(79, 70, 229, 0.15)'
             }}>
                 <Title level={2} style={{ color: '#ffffff', margin: 0, fontWeight: 800 }}>
-                    Trung tâm Khách hàng thân thiết & Voucher (Loyalty & Voucher Hub)
+                    Trung tâm Khách hàng thân thiết & Voucher
                 </Title>
                 <Paragraph style={{ color: 'rgba(255, 255, 255, 0.85)', margin: '8px 0 0 0', fontSize: '14.5px' }}>
                     Thiết lập chính sách hạng thành viên tích lũy điểm, quản lý chiến dịch phát hành voucher trực tiếp hoặc qua đổi điểm thưởng cho người dùng.

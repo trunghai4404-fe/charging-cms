@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Card, Table, Space, message, Tag, Input, Select, Typography, Tooltip, Badge, Button } from 'antd';
+import { Card, Table, Space, message, Tag, Input, Select, Typography, Tooltip, Badge, Button, Avatar } from 'antd';
 import { SearchOutlined, EditOutlined, EyeOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import type { UserDetail, UserQueryParams, UpdateUserStatusRequest, UpdateUserRolesRequest, UserRole } from './types/user';
 import { getUsers, updateUserStatus, updateUserRoles } from './services/user.services';
+import { useAppSelector } from '@/redux/hooks';
 import UserDetailModal from './components/UserDetail';
 import UserForm from './components/UserForm';
 
 const { Text } = Typography;
 
 const UsersPage = () => {
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     // State
     const [users, setUsers] = useState<UserDetail[]>([]);
     const [loading, setLoading] = useState(false);
@@ -77,6 +79,7 @@ const UsersPage = () => {
     const handleEditUser = (user: UserDetail) => {
         setSelectedUser(user);
         setFormModalVisible(true);
+        setDetailModalVisible(false);
     };
 
     const handleSaveUser = async (
@@ -120,20 +123,31 @@ const UsersPage = () => {
             key: 'fullName',
             render: (fullName: string, record: UserDetail) => (
                 <Space>
-                    <div style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
-                        color: '#fff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 600,
-                        fontSize: 14,
-                    }}>
-                        {fullName.charAt(0).toUpperCase()}
-                    </div>
+                    {record.avatarUrl ? (
+                        <Avatar
+                            src={record.avatarUrl}
+                            size={36}
+                            style={{
+                                border: isDarkMode ? '1px solid #2d2d34' : '1px solid #E2E8F0',
+                                boxShadow: isDarkMode ? '0 2px 6px rgba(0, 0, 0, 0.3)' : 'none'
+                            }}
+                        />
+                    ) : (
+                        <div style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 600,
+                            fontSize: 14,
+                        }}>
+                            {fullName.charAt(0).toUpperCase()}
+                        </div>
+                    )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         <Text strong>{fullName}</Text>
                         <Text type="secondary" style={{ fontSize: 12 }}>
@@ -178,26 +192,26 @@ const UsersPage = () => {
             render: (isVerified: boolean) => (
                 <Tooltip title={isVerified ? 'Verified' : 'Unverified'}>
                     {isVerified ? (
-                        <CheckCircleOutlined style={{ color: '#059669', fontSize: 18 }} />
+                        <CheckCircleOutlined style={{ color: isDarkMode ? '#34D399' : '#059669', fontSize: 18 }} />
                     ) : (
-                        <CloseCircleOutlined style={{ color: '#9CA3AF', fontSize: 18 }} />
+                        <CloseCircleOutlined style={{ color: isDarkMode ? '#6B7280' : '#9CA3AF', fontSize: 18 }} />
                     )}
                 </Tooltip>
             ),
         },
         {
             title: 'Vehicle',
-            dataIndex: 'vehicleModelName',
-            key: 'vehicleModelName',
-            render: (vehicleModelName?: string) => (
-                <Text type="secondary">{vehicleModelName || '—'}</Text>
-            ),
+            key: 'vehicle',
+            render: (_: unknown, record: UserDetail) => {
+                const vehicleName = record.vehicleModel ? record.vehicleModel.modelName : '-';
+                return <Text type="secondary">{vehicleName}</Text>;
+            },
         },
         {
             title: 'Last Login',
             dataIndex: 'lastLoginAt',
             key: 'lastLoginAt',
-            render: (lastLoginAt?: string) => (
+            render: (lastLoginAt?: string | null) => (
                 <Text type="secondary">
                     {lastLoginAt ? new Date(lastLoginAt).toLocaleDateString('vi-VN') : 'Never'}
                 </Text>
@@ -234,6 +248,11 @@ const UsersPage = () => {
                 body: {
                     padding: 16
                 }
+            }}
+            style={{
+                borderRadius: '12px',
+                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                border: isDarkMode ? '1px solid #303030' : 'none'
             }}
         >
             <div style={{ marginBottom: 16, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -297,6 +316,7 @@ const UsersPage = () => {
                     setSelectedUser(null);
                 }}
                 onEdit={handleEditUser}
+                onRefresh={fetchUsers}
             />
 
             {/* Edit Form Modal */}

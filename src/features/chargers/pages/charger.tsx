@@ -10,8 +10,10 @@ import { DrawerCharger } from '@/features/chargers/components/DrawerCharger';
 import ChargerFilters from '@/features/chargers/components/ChargerFilters';
 import StatCards from '@/features/chargers/components/StatCards';
 import { getListStation } from '@/features/stations/services/station.services';
+import { useAppSelector } from '@/redux/hooks';
 
 const ChargerPage = () => {
+    const { isDarkMode } = useAppSelector((state) => state.theme);
     const [chargers, setChargers] = useState<Charger[]>([]);
     const [openDrawer, setOpenDrawer] = useState(false);
     const [editingCharger, setEditingCharger] = useState<Charger | null>(null);
@@ -288,7 +290,8 @@ const ChargerPage = () => {
     };
 
     return (
-        <Card title="Danh sách trạm sạc"
+        <Card
+            title="Danh sách thiết bị sạc"
             styles={{
                 body: {
                     padding: 16
@@ -302,7 +305,13 @@ const ChargerPage = () => {
                 >
                     Thêm thiết bị sạc
                 </Button>
-            }>
+            }
+            style={{
+                borderRadius: '12px',
+                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
+                border: isDarkMode ? '1px solid #303030' : 'none'
+            }}
+        >
 
             <StatCards stats={stats} />
             <ChargerFilters search={search} status={status} selectStation={selectStation} stations={stations} onSearchChange={setSearch} onStatusChange={setStatus} onStationChange={setSelectStation} />

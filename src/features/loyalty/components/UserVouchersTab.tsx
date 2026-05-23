@@ -50,7 +50,7 @@ import {
     cancelVoucherCampaign,
     getMembershipTiers
 } from '../services/loyalty.services';
-import { getUsers } from '@/features/users/services/user.services';
+import { getUsers, getUserById } from '@/features/users/services/user.services';
 import type { UserDetail } from '@/features/users/types/user';
 import dayjs from 'dayjs';
 import { mapNameTier } from '../constants/constatnts';
@@ -110,6 +110,40 @@ export const UserVouchersTab = () => {
     const watchUserIds = Form.useWatch('userIds', form);
     const watchUserId = Form.useWatch('userId', form);
 
+    const fetchUserDetailsForIds = async (userIds: string[]) => {
+        const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
+        const missingIds = uniqueIds.filter(id => !userMap[id]);
+        if (missingIds.length === 0) return;
+
+        try {
+            const fetchedUsers = await Promise.all(
+                missingIds.map(async (id) => {
+                    try {
+                        const res = await getUserById(id);
+                        if (res.success && res.data) {
+                            return res.data;
+                        }
+                    } catch (err) {
+                        console.error(`Failed to fetch user ${id}`, err);
+                    }
+                    return null;
+                })
+            );
+            
+            setUserMap(prev => {
+                const next = { ...prev };
+                fetchedUsers.forEach(u => {
+                    if (u) {
+                        next[u.id] = u;
+                    }
+                });
+                return next;
+            });
+        } catch (error) {
+            console.error('Error fetching user details:', error);
+        }
+    };
+
     const fetchVouchers = async () => {
         setLoading(true);
         try {
@@ -120,8 +154,12 @@ export const UserVouchersTab = () => {
                 status: statusFilter || undefined
             });
             if (res.success && res.data) {
-                setVouchers(res.data.items || []);
+                const items = res.data.items || [];
+                setVouchers(items);
                 setTotal(res.data.total || 0);
+
+                const ids = items.map(item => item.userId).filter(Boolean);
+                fetchUserDetailsForIds(ids);
             }
         } catch (error) {
             console.error(error);
@@ -248,8 +286,7 @@ export const UserVouchersTab = () => {
                     phone: '',
                     isActive: true,
                     isVerified: true,
-                    roles: [],
-                    createdAt: new Date().toISOString()
+                    roles: []
                 };
                 setUserMap(prev => ({ ...prev, [record.userId]: detail }));
             }
@@ -446,15 +483,22 @@ export const UserVouchersTab = () => {
         {
             title: 'Thành viên sở hữu',
             key: 'user',
-            render: (_: any, record: UserVoucher) => (
-                <Space>
-                    <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#ec4899' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontWeight: 600, fontSize: '12px' }}>{record.userFullName || 'Thành viên'}</span>
-                        <span style={{ fontSize: '10.5px', color: '#64748b' }}>Email: {record.userEmail || 'N/A'}</span>
-                    </div>
-                </Space>
-            )
+            render: (_: any, record: UserVoucher) => {
+                const cachedUser = userMap[record.userId];
+                return (
+                    <Space>
+                        <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#ec4899' }} />
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                                {cachedUser?.fullName || record.userFullName || 'Thành viên'}
+                            </span>
+                            <span style={{ fontSize: '10.5px', color: '#64748b' }}>
+                                Email: {cachedUser?.email || record.userEmail || 'N/A'}
+                            </span>
+                        </div>
+                    </Space>
+                );
+            }
         },
         {
             title: 'Ưu đãi',
