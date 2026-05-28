@@ -22,6 +22,8 @@ export const API_ROUTES = {
     VERIFY_PHONE_CHANGE: `${BASE_URL}/users/me/verify-phone-change`,
     DEVICES: `${BASE_URL}/users/me/devices`,
     ME_VEHICLE: `${BASE_URL}/users/me/vehicle`,
+    UPLOAD_AVATAR: `${BASE_URL}/users/me/avatar`,
+    DELETE_AVATAR: `${BASE_URL}/users/me/avatar`,
   },
   WALLETS: {
     ME: `${BASE_URL}/wallets/me`,
@@ -53,6 +55,7 @@ export const API_ROUTES = {
     PAUSE: (id: string) => `${BASE_URL}/charging-sessions/${id}/pause`,
     RESUME: (id: string) => `${BASE_URL}/charging-sessions/${id}/resume`,
     STOP: (id: string) => `${BASE_URL}/charging-sessions/${id}/stop`,
+    SUMMARY: `${BASE_URL}/charging-sessions/summary`,
   },
   NOTIFICATIONS: {
     GET_ALL: `${BASE_URL}/notifications`,
@@ -74,9 +77,14 @@ export const API_ROUTES = {
   VEHICLES: {
     GET_ALL: `${BASE_URL}/vehicles`,
     DETAILS: (id: string) => `${BASE_URL}/vehicles/${id}`,
+    CREATE: `${BASE_URL}/vehicles`,
+    UPDATE: (id: string) => `${BASE_URL}/vehicles/${id}`,
+    DELETE: (id: string) => `${BASE_URL}/vehicles/${id}`,
     JOURNEY_CALC_VEHICLE: (id: string) => `${BASE_URL}/vehicles/${id}/journey-calc`,
     JOURNEY_CALC_CHARGER: (id: string) => `${BASE_URL}/chargers/${id}/journey-calc`,
     JOURNEY_CALC: `${BASE_URL}/journey-calc`,
+    UPLOAD_IMAGE: (id: string) => `${BASE_URL}/vehicles/${id}/image`,
+    DELETE_IMAGE: (id: string) => `${BASE_URL}/vehicles/${id}/image`,
   },
   ADMIN: {
     STATIONS: {
@@ -96,8 +104,11 @@ export const API_ROUTES = {
       UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/chargers/${id}/status`,
       DELETE: (id: string) => `${BASE_URL}/admin/chargers/${id}`,
       HEARTBEATS: (id: string) => `${BASE_URL}/admin/chargers/${id}/heartbeats`,
+      BY_STATION: (stationId: string) => `${BASE_URL}/admin/chargers/stations/${stationId}`,
+      SUMMARY: `${BASE_URL}/admin/chargers/summary`,
     },
     USERS: {
+      PROFILE: `${BASE_URL}/admin/users/me`,
       GET_ALL: `${BASE_URL}/admin/users`,
       DETAILS: (id: string) => `${BASE_URL}/admin/users/${id}`,
       UPDATE_STATUS: (id: string) => `${BASE_URL}/admin/users/${id}/status`,
@@ -109,7 +120,93 @@ export const API_ROUTES = {
       DETAILS: (id: string) => `${BASE_URL}/admin/invoices/${id}`,
     },
     NOTIFICATIONS: {
+      GET_ALL: `${BASE_URL}/admin/notifications`,
+      DETAILS: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
       CREATE: `${BASE_URL}/admin/notifications`,
+      UPDATE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
+      DELETE: (id: string) => `${BASE_URL}/admin/notifications/${id}`,
     },
+    LOYALTY: {
+      MEMBERSHIP_TIERS: {
+        GET_ALL: `${BASE_URL}/admin/membership-tiers`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+        CREATE: `${BASE_URL}/admin/membership-tiers`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/membership-tiers/${id}`,
+      },
+      USER_MEMBERSHIPS: {
+        GET_ALL: `${BASE_URL}/admin/user-memberships`,
+        CREATE: `${BASE_URL}/admin/user-memberships`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/user-memberships/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/user-memberships/${id}`,
+      },
+      POINTS: {
+        ADJUST: `${BASE_URL}/admin/points/adjust`,
+        TRANSACTIONS: `${BASE_URL}/admin/point-transactions`,
+      },
+      VOUCHER_TEMPLATES: {
+        GET_ALL: `${BASE_URL}/admin/voucher-templates`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+        CREATE: `${BASE_URL}/admin/voucher-templates`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/voucher-templates/${id}`,
+      },
+      USER_VOUCHERS: {
+        GET_ALL: `${BASE_URL}/admin/user-vouchers`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+        CREATE: `${BASE_URL}/admin/user-vouchers`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/user-vouchers/${id}`,
+      },
+      VOUCHER_EXCHANGE_OPTIONS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-exchange-options`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+        CREATE: `${BASE_URL}/admin/voucher-exchange-options`,
+        UPDATE: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+        DELETE: (id: string) => `${BASE_URL}/admin/voucher-exchange-options/${id}`,
+      },
+      VOUCHER_REDEMPTIONS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-redemptions`,
+      },
+      VOUCHER_CAMPAIGNS: {
+        GET_ALL: `${BASE_URL}/admin/voucher-campaigns`,
+        DETAILS: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}`,
+        CANCEL: (id: string) => `${BASE_URL}/admin/voucher-campaigns/${id}/cancel`,
+      }
+    },
+    ANALYTICS: {
+      DASHBOARD: `${BASE_URL}/admin/analytics/dashboard`,
+      REVENUE_TREND: `${BASE_URL}/admin/analytics/financial/revenue-trend`,
+      WALLET_TOPUPS: `${BASE_URL}/admin/analytics/financial/wallet-topups`,
+      STATION_PERFORMANCE: `${BASE_URL}/admin/analytics/operations/station-performance`,
+      CHARGER_UTILIZATION: `${BASE_URL}/admin/analytics/operations/charger-utilization`,
+      TIME_SERIES: `${BASE_URL}/admin/analytics/operations/time-series`,
+      BOOKINGS: `${BASE_URL}/admin/analytics/bookings`,
+      USER_GROWTH: `${BASE_URL}/admin/analytics/customers/user-growth`,
+      MEMBERSHIP_DISTRIBUTION: `${BASE_URL}/admin/analytics/customers/membership-distribution`,
+      VOUCHER_PERFORMANCE: `${BASE_URL}/admin/analytics/marketing/voucher-performance`,
+    },
+    PRICING: {
+      RULES: `${BASE_URL}/admin/pricing-rules`,
+      RULE_DETAILS: (id: string) => `${BASE_URL}/admin/pricing-rules/${id}`,
+      CLONE: (id: string) => `${BASE_URL}/admin/pricing-rules/${id}/clone`,
+      TOGGLE_ACTIVE: (id: string) => `${BASE_URL}/admin/pricing-rules/${id}/active`,
+
+      TIME_WINDOWS: (ruleId: string) => `${BASE_URL}/admin/pricing-rules/${ruleId}/time-windows`,
+      TIME_WINDOW_DETAILS: (id: string) => `${BASE_URL}/admin/pricing-time-windows/${id}`,
+
+      OCCUPANCY_RULES: (ruleId: string) => `${BASE_URL}/admin/pricing-rules/${ruleId}/occupancy-rules`,
+      OCCUPANCY_RULE_DETAILS: (id: string) => `${BASE_URL}/admin/pricing-occupancy-rules/${id}`,
+
+      HOLIDAYS: (ruleId: string) => `${BASE_URL}/admin/pricing-rules/${ruleId}/holidays`,
+      HOLIDAY_DETAILS: (id: string) => `${BASE_URL}/admin/pricing-holidays/${id}`,
+
+      PREVIEW: `${BASE_URL}/admin/pricing/preview`,
+      LOGS: `${BASE_URL}/admin/pricing-calculation-logs`,
+      LOG_DETAILS: (id: string) => `${BASE_URL}/admin/pricing-calculation-logs/${id}`,
+
+      STATION_DYNAMIC: (stationId: string) => `${BASE_URL}/admin/stations/${stationId}/dynamic-pricing`,
+      CHARGER_DYNAMIC: (chargerId: string) => `${BASE_URL}/admin/chargers/${chargerId}/dynamic-pricing`,
+    }
   },
 };

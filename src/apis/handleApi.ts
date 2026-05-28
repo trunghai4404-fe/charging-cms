@@ -2,8 +2,10 @@ import type { AxiosRequestConfig } from "axios";
 import axiosClient from "./axios.instance";
 
 interface ApiResponse<T> {
-    isSuccess?: boolean;
+    success: boolean;
     data: T;
+    message?: string;
+    isSuccess?: boolean;
     error?: string | null;
     errorCode?: string | null;
     validationErrors?: unknown;
@@ -12,7 +14,7 @@ interface ApiResponse<T> {
 const callApi = async <T>(
     url: string,
     payload?: unknown,
-    method: 'post' | 'put' | 'get' | 'delete' = 'get',
+    method: 'post' | 'put' | 'get' | 'delete' | 'patch' = 'get',
 ): Promise<ApiResponse<T>> => {
     const config: AxiosRequestConfig = {
         method,

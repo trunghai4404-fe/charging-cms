@@ -6,68 +6,109 @@ import {
   UserOutlined,
   FileTextOutlined,
   BellOutlined,
-  WalletOutlined,
+  RightOutlined,
+  LeftOutlined,
+  GiftOutlined,
+  BarChartOutlined,
+  PercentageOutlined,
+  CarOutlined,
 } from '@ant-design/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { EvCharger } from 'lucide-react';
+import { useAppSelector } from '@/redux/hooks';
 
 const { Sider } = Layout;
 
-interface AppSidebarProps {
-  collapsed: boolean;
-}
+// Định nghĩa toàn bộ menu với thông tin role được phép
+const ALL_MENU_ITEMS: { key: string; icon: React.ReactNode; label: string; roles: string[] }[] = [
+  {
+    key: '/dashboard',
+    icon: <DashboardOutlined />,
+    label: 'Tổng quan',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/stations',
+    icon: <EnvironmentOutlined />,
+    label: 'Trạm sạc',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/chargers',
+    icon: <EvCharger size={14} />,
+    label: 'Thiết bị sạc',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/sessions',
+    icon: <ThunderboltOutlined />,
+    label: 'Phiên sạc',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/vehicles',
+    icon: <CarOutlined />,
+    label: 'Quản lý xe',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/pricing',
+    icon: <PercentageOutlined />,
+    label: 'Cấu hình giá',
+    roles: ['ADMIN', 'OPERATOR'],
+  },
+  {
+    key: '/users',
+    icon: <UserOutlined />,
+    label: 'Người dùng',
+    roles: ['ADMIN'],
+  },
+  {
+    key: '/invoices',
+    icon: <FileTextOutlined />,
+    label: 'Hóa đơn',
+    roles: ['ADMIN'],
+  },
+  {
+    key: '/notifications',
+    icon: <BellOutlined />,
+    label: 'Thông báo',
+    roles: ['ADMIN'],
+  },
+  {
+    key: '/loyalty',
+    icon: <GiftOutlined />,
+    label: 'Loyalty & Voucher',
+    roles: ['ADMIN'],
+  },
+  {
+    key: '/analytics',
+    icon: <BarChartOutlined />,
+    label: 'Báo cáo & Thống kê',
+    roles: ['ADMIN'],
+  },
+];
 
-const AppSidebar = ({ collapsed }: AppSidebarProps) => {
+const AppSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+  const { user } = useAppSelector((state) => state.auth);
 
-  const menuItems = [
-    {
-      key: '/dashboard',
-      icon: <DashboardOutlined />,
-      label: 'Tổng quan',
-    },
-    {
-      key: '/stations',
-      icon: <EnvironmentOutlined />,
-      label: 'Trạm sạc',
-    },
-    {
-      key: '/chargers',
-      icon: <ThunderboltOutlined />,
-      label: 'Thiết bị sạc',
-    },
-    {
-      key: '/sessions',
-      icon: <ThunderboltOutlined />,
-      label: 'Phiên sạc',
-    },
-    {
-      key: '/users',
-      icon: <UserOutlined />,
-      label: 'Người dùng',
-    },
-    {
-      key: '/wallets',
-      icon: <WalletOutlined />,
-      label: 'Giao dịch',
-    },
-    {
-      key: '/invoices',
-      icon: <FileTextOutlined />,
-      label: 'Hóa đơn',
-    },
-    {
-      key: '/notifications',
-      icon: <BellOutlined />,
-      label: 'Thông báo',
-    },
-  ];
+  const userRoles = user?.roles ?? [];
+
+  // Lọc menu chỉ hiển thị các mục mà role của user được phép
+  const visibleMenuItems = ALL_MENU_ITEMS.filter((item) =>
+    item.roles.some((role) => userRoles.includes(role))
+  );
 
   return (
     <Sider
-      trigger={null}
+      trigger={collapsed ? <RightOutlined /> : <LeftOutlined />}
       collapsible
       collapsed={collapsed}
+      onCollapse={(value) => setCollapsed(value)}
       width={260}
       style={{
         overflow: 'auto',
@@ -100,13 +141,13 @@ const AppSidebar = ({ collapsed }: AppSidebarProps) => {
             transition: 'all 0.2s',
           }}
         >
-          {collapsed ? 'EV' : 'EV CHARGING'}
+          {collapsed ? 'EV' : 'EV SYSTEM'}
         </div>
       </div>
       <Menu
         mode="inline"
         selectedKeys={[location.pathname]}
-        items={menuItems}
+        items={visibleMenuItems}
         onClick={({ key }) => navigate(key)}
         style={{ borderRight: 0, background: 'transparent' }}
       />
