@@ -1,51 +1,100 @@
-/* ===== ANTD INPUT WRAPPER ===== */
+/* ===== COMMON INPUT STYLES (Both Themes) ===== */
+.ant-input,
 .ant-input-affix-wrapper {
+    border-radius: 12px !important;
+}
+
+/* ===== DARK MODE OVERRIDES ===== */
+[data-theme='dark'] .ant-input-affix-wrapper {
     background: rgba(255, 255, 255, 0.1) !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 12px !important;
     box-shadow: none !important;
 }
 
 /* hover */
-.ant-input-affix-wrapper:hover {
+[data-theme='dark'] .ant-input-affix-wrapper:hover {
     border-color: rgba(167, 139, 250, 0.5) !important;
 }
 
 /* focus */
-.ant-input-affix-wrapper-focused {
+[data-theme='dark'] .ant-input-affix-wrapper-focused {
     border-color: #818cf8 !important;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
 }
 
-/* ===== INPUT ===== */
-.ant-input {
+/* INPUT */
+[data-theme='dark'] .ant-input {
     background: transparent !important;
     color: #f1f5f9 !important;
     font-size: 15px;
 }
 
 /* placeholder */
-.ant-input::placeholder {
+[data-theme='dark'] .ant-input::placeholder {
     color: rgba(241, 245, 249, 0.45) !important;
 }
 
 /* icon */
-.ant-input-prefix,
-.ant-input-password-icon {
+[data-theme='dark'] .ant-input-prefix,
+[data-theme='dark'] .ant-input-password-icon {
     color: rgba(165, 180, 252, 0.8) !important;
 }
 
-/* ===== AUTOFILL FIX ===== */
-.ant-input:-webkit-autofill,
-.ant-input:-webkit-autofill:hover,
-.ant-input:-webkit-autofill:focus,
-.ant-input:-webkit-autofill:active {
+/* ===== DARK MODE AUTOFILL FIX ===== */
+[data-theme='dark'] .ant-input:-webkit-autofill,
+[data-theme='dark'] .ant-input:-webkit-autofill:hover,
+[data-theme='dark'] .ant-input:-webkit-autofill:focus,
+[data-theme='dark'] .ant-input:-webkit-autofill:active {
     -webkit-text-fill-color: #f1f5f9 !important;
-
     transition: background-color 999999s ease-in-out 0s;
-
     -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
     box-shadow: 0 0 0px 1000px transparent inset !important;
-
-    border-radius: 12px !important;
 }
+
+/* ===== LIGHT MODE AUTOFILL FIX ===== */
+[data-theme='light'] .ant-input:-webkit-autofill,
+[data-theme='light'] .ant-input:-webkit-autofill:hover,
+[data-theme='light'] .ant-input:-webkit-autofill:focus,
+[data-theme='light'] .ant-input:-webkit-autofill:active {
+    -webkit-text-fill-color: #1f2937 !important;
+    transition: background-color 999999s ease-in-out 0s;
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    box-shadow: 0 0 0px 1000px #ffffff inset !important;
+}
+
+/* ===== LOGIN PAGE SPECIFIC STYLES ===== */
+.login-page-container .ant-input {
+    background: transparent !important;
+    color: #f1f5f9 !important;
+}
+.login-page-container .ant-input-affix-wrapper {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: none !important;
+}
+.login-page-container .ant-input-affix-wrapper:hover {
+    border-color: rgba(167, 139, 250, 0.5) !important;
+}
+.login-page-container .ant-input-affix-wrapper-focused {
+    border-color: #818cf8 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
+}
+.login-page-container .ant-input::placeholder {
+    color: rgba(241, 245, 249, 0.45) !important;
+}
+.login-page-container .ant-input-prefix,
+.login-page-container .ant-input-password-icon {
+    color: rgba(165, 180, 252, 0.8) !important;
+}
+.login-page-container .ant-input-password-icon:hover {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+.login-page-container .ant-input:-webkit-autofill,
+.login-page-container .ant-input:-webkit-autofill:hover,
+.login-page-container .ant-input:-webkit-autofill:focus,
+.login-page-container .ant-input:-webkit-autofill:active {
+    -webkit-text-fill-color: #f1f5f9 !important;
+    transition: background-color 999999s ease-in-out 0s;
+    -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+    box-shadow: 0 0 0px 1000px transparent inset !important;
+}

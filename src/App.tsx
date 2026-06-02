@@ -45,7 +45,8 @@ function App() {
       theme={{
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          colorPrimary: "#2563EB",
+          colorPrimary: "#0EA5E9",
+          colorWarning: "#EB5E25",
           fontFamily: '"Nunito", "Nunito Sans", system-ui, sans-serif',
           colorBorder: isDarkMode ? "#303030" : "#E9ECEF",
           colorBgLayout: isDarkMode ? "#141414" : "#F4F7F9",
@@ -58,8 +59,8 @@ function App() {
           },
           Menu: {
             itemBg: "transparent",
-            itemSelectedBg: isDarkMode ? "rgba(37, 99, 235, 0.2)" : "#EFF6FF",
-            itemSelectedColor: "#2563EB",
+            itemSelectedBg: isDarkMode ? "rgba(14, 165, 233, 0.15)" : "#E0F2FE",
+            itemSelectedColor: "#0EA5E9",
             itemColor: isDarkMode ? "rgba(255, 255, 255, 0.85)" : "#4B5563",
           },
           Table: {

@@ -134,14 +134,44 @@ const AppSidebar = () => {
       >
         <div
           style={{
-            color: '#2563EB',
-            fontWeight: 800,
-            fontSize: collapsed ? '18px' : '24px',
-            whiteSpace: 'nowrap',
-            transition: 'all 0.2s',
+            position: 'relative',
+            width: '100%',
+            height: '100%',
           }}
         >
-          {collapsed ? 'EV' : 'EV SYSTEM'}
+          {/* Logo khi mở rộng */}
+          <img
+            src="./src/assets/logo.png"
+            alt="EV Logo"
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              height: '72px',
+              width: 'auto',
+              transition: 'opacity 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1)',
+              opacity: collapsed ? 0 : 1,
+              transform: collapsed ? 'translate(-50%, -50%) scale(0.7)' : 'translate(-50%, -50%) scale(1)',
+              pointerEvents: collapsed ? 'none' : 'auto',
+            }}
+          />
+          {/* Logo khi thu nhỏ */}
+          <img
+            src="./src/assets/favicon.svg"
+            alt="EV Mini Logo"
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              width: '70px',
+              height: 'auto',
+              objectFit: 'contain',
+              transition: 'opacity 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1)',
+              opacity: collapsed ? 1 : 0,
+              transform: collapsed ? 'translate(-50%, -50%) scale(1)' : 'translate(-50%, -50%) scale(0.7)',
+              pointerEvents: collapsed ? 'auto' : 'none',
+            }}
+          />
         </div>
       </div>
       <Menu

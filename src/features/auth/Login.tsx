@@ -71,6 +71,7 @@ const Login = () => {
 
     return (
         <div
+            className="login-page-container"
             style={{
                 minHeight: '100vh',
                 display: 'flex',
