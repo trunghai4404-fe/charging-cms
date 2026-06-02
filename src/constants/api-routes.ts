@@ -185,6 +185,11 @@ export const API_ROUTES = {
       USER_GROWTH: `${BASE_URL}/admin/analytics/customers/user-growth`,
       MEMBERSHIP_DISTRIBUTION: `${BASE_URL}/admin/analytics/customers/membership-distribution`,
       VOUCHER_PERFORMANCE: `${BASE_URL}/admin/analytics/marketing/voucher-performance`,
+      REVENUE_SUMMARY: `${BASE_URL}/admin/analytics/financial/revenue-summary`,
+      PRICING: `${BASE_URL}/admin/analytics/pricing`,
+      NOTIFICATIONS: `${BASE_URL}/admin/analytics/notifications`,
+      EXPORT: `${BASE_URL}/admin/analytics/export`,
+
     },
     PRICING: {
       RULES: `${BASE_URL}/admin/pricing-rules`,

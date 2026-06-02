@@ -18,7 +18,8 @@ import {
     Col,
     Avatar,
     Switch,
-    Tabs
+    Tabs,
+    theme
 } from 'antd';
 import {
     PlusOutlined,
@@ -57,6 +58,7 @@ const { Text } = Typography;
 const { RangePicker } = DatePicker;
 
 export const VoucherExchangeTab = () => {
+    const { token } = theme.useToken();
     const [activeSubTab, setActiveSubTab] = useState('options');
 
     // ==========================================
@@ -337,11 +339,11 @@ export const VoucherExchangeTab = () => {
             key: 'name',
             render: (_: any, record: VoucherExchangeOption) => (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#1e293b' }}>
-                        <ShopOutlined style={{ marginRight: 6, color: '#4f46e5' }} />
+                    <span style={{ fontWeight: 700, fontSize: '14.5px', color: token.colorTextHeading }}>
+                        <ShopOutlined style={{ marginRight: 6, color: token.colorPrimary }} />
                         {record.name}
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748b', marginTop: 2 }}>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary, marginTop: 2 }}>
                         Mẫu Voucher: {record.voucherTemplateName || 'N/A'} ({record.voucherTemplateCode})
                     </span>
                 </div>
@@ -353,7 +355,7 @@ export const VoucherExchangeTab = () => {
             key: 'pointsRequired',
             width: 140,
             render: (pts: number) => (
-                <span style={{ fontWeight: 700, color: '#d97706' }}>
+                <span style={{ fontWeight: 700, color: token.colorWarningActive }}>
                     <DollarOutlined style={{ marginRight: 4 }} />
                     {pts.toLocaleString('vi-VN')} điểm
                 </span>
@@ -364,7 +366,7 @@ export const VoucherExchangeTab = () => {
             dataIndex: 'validDays',
             key: 'validDays',
             width: 140,
-            render: (days: number) => <span style={{ fontSize: '12px' }}>{days} ngày sau nhận</span>
+            render: (days: number) => <span style={{ fontSize: '13px' }}>{days} ngày sau nhận</span>
         },
         {
             title: 'Hạng yêu cầu',
@@ -381,9 +383,9 @@ export const VoucherExchangeTab = () => {
                 const limit = record.quantityLimit;
                 const redeemed = record.redeemedCount || 0;
                 return (
-                    <div style={{ fontSize: '12px' }}>
-                        <div>Đã đổi: <Text strong>{redeemed.toLocaleString('vi-VN')}</Text></div>
-                        <div>Giới hạn: <Text type="secondary">{limit ? limit.toLocaleString('vi-VN') : 'Không giới hạn'}</Text></div>
+                    <div style={{ fontSize: '13px' }}>
+                        <div>Đã đổi: <Text strong style={{ fontSize: '13px' }}>{redeemed.toLocaleString('vi-VN')}</Text></div>
+                        <div>Giới hạn: <Text type="secondary" style={{ fontSize: '13px' }}>{limit ? limit.toLocaleString('vi-VN') : 'Không giới hạn'}</Text></div>
                     </div>
                 );
             }
@@ -395,9 +397,9 @@ export const VoucherExchangeTab = () => {
             render: (_: any, record: VoucherExchangeOption) => {
                 const start = record.startAt ? new Date(record.startAt).toLocaleDateString('vi-VN') : null;
                 const end = record.endAt ? new Date(record.endAt).toLocaleDateString('vi-VN') : null;
-                if (!start && !end) return <span style={{ color: '#94a3b8', fontSize: '11px' }}>Vô thời hạn</span>;
+                if (!start && !end) return <span style={{ color: token.colorTextDescription, fontSize: '12.5px' }}>Vô thời hạn</span>;
                 return (
-                    <span style={{ fontSize: '11px', color: '#475569' }}>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                         <CalendarOutlined style={{ marginRight: 4 }} />
                         {start || 'Từ đầu'} - {end || 'Vô hạn'}
                     </span>
@@ -455,7 +457,7 @@ export const VoucherExchangeTab = () => {
             key: 'redeemedAt',
             width: 160,
             render: (d: string) => (
-                <span style={{ fontSize: '11.5px', color: '#475569' }}>
+                <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                     {new Date(d).toLocaleString('vi-VN')}
                 </span>
             )
@@ -469,13 +471,13 @@ export const VoucherExchangeTab = () => {
                     <Space>
                         <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#4f46e5' }} />
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                            <span style={{ fontWeight: 600, fontSize: '13.5px' }}>
                                 {cachedUser?.fullName || record.userFullName || 'Thành viên'}
                             </span>
-                            <span style={{ fontSize: '10.5px', color: '#64748b' }}>
+                            <span style={{ fontSize: '12px', color: token.colorTextSecondary }}>
                                 Email: {cachedUser?.email || record.userEmail || 'N/A'}
                             </span>
-                            <span style={{ fontSize: '9px', color: '#94a3b8' }}>ID: {record.userId}</span>
+                            <span style={{ fontSize: '11.5px', color: token.colorTextDescription }}>ID: {record.userId}</span>
                         </div>
                     </Space>
                 );
@@ -486,12 +488,12 @@ export const VoucherExchangeTab = () => {
             key: 'option',
             render: (_: any, record: VoucherRedemption) => (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontWeight: 600, fontSize: '12px' }}>
-                        <ShopOutlined style={{ marginRight: 4, color: '#4f46e5' }} />
+                    <span style={{ fontWeight: 600, fontSize: '13.5px' }}>
+                        <ShopOutlined style={{ marginRight: 4, color: token.colorPrimary }} />
                         {record.exchangeOptionName || 'Gói quy đổi'}
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>
-                        Code nhận: <Text code style={{ fontSize: '10px' }}>{record.userVoucherCode || 'N/A'}</Text>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
+                        Code nhận: <Text code style={{ fontSize: '12px' }}>{record.userVoucherCode || 'N/A'}</Text>
                     </span>
                 </div>
             )
@@ -502,7 +504,7 @@ export const VoucherExchangeTab = () => {
             key: 'pointsUsed',
             width: 140,
             render: (pts: number) => (
-                <span style={{ fontWeight: 700, color: '#e11d48' }}>
+                <span style={{ fontWeight: 700, color: token.colorError }}>
                     -{pts.toLocaleString('vi-VN')} điểm
                 </span>
             )
@@ -529,7 +531,7 @@ export const VoucherExchangeTab = () => {
                     {
                         key: 'options',
                         label: (
-                            <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                            <span style={{ fontSize: '15px', fontWeight: 600 }}>
                                 <ShopOutlined /> Gói đổi Voucher
                             </span>
                         )
@@ -537,7 +539,7 @@ export const VoucherExchangeTab = () => {
                     {
                         key: 'history',
                         label: (
-                            <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                            <span style={{ fontSize: '15px', fontWeight: 600 }}>
                                 <HistoryOutlined /> Lịch sử đổi điểm lấy Voucher
                             </span>
                         )
@@ -548,7 +550,7 @@ export const VoucherExchangeTab = () => {
             {activeSubTab === 'options' ? (
                 <Card
                     title={
-                        <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                        <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                             <ShopOutlined />
                             <span>Danh sách Gói quy đổi Voucher tích lũy</span>
                         </Space>
@@ -570,7 +572,7 @@ export const VoucherExchangeTab = () => {
                     style={{
                         borderRadius: '12px',
                         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #e2e8f0'
+                        border: `1px solid ${token.colorBorderSecondary}`
                     }}
                 >
                     <Table
@@ -591,7 +593,7 @@ export const VoucherExchangeTab = () => {
             ) : (
                 <Card
                     title={
-                        <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                        <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                             <HistoryOutlined />
                             <span>Nhật ký giao dịch đổi điểm của người dùng</span>
                         </Space>
@@ -599,7 +601,7 @@ export const VoucherExchangeTab = () => {
                     style={{
                         borderRadius: '12px',
                         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        border: '1px solid #e2e8f0'
+                        border: `1px solid ${token.colorBorderSecondary}`
                     }}
                 >
                     <div style={{ marginBottom: 16 }}>
@@ -649,7 +651,7 @@ export const VoucherExchangeTab = () => {
             {/* CREATE / EDIT OPTION MODAL */}
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <ShopOutlined />
                         <span>{editingOption ? 'Cập nhật Gói đổi Voucher' : 'Tạo Gói đổi Voucher mới'}</span>
                     </Space>

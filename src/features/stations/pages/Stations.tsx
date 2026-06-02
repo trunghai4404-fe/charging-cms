@@ -283,9 +283,6 @@ const StationsPage = () => {
                 const available = record.availableChargers || 0;
                 const percentage = total > 0 ? Math.round((available / total) * 100) : 0;
 
-                let badgeStatus: 'success' | 'warning' | 'error' = 'success';
-                if (available === 0) badgeStatus = 'error';
-                else if (available < total) badgeStatus = 'warning';
 
                 return (
                     <div style={{ minWidth: '130px' }}>

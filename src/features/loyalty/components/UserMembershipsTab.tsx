@@ -15,7 +15,8 @@ import {
     Popconfirm,
     Row,
     Col,
-    Avatar
+    Avatar,
+    theme
 } from 'antd';
 import {
     PlusOutlined,
@@ -46,6 +47,7 @@ import { useAppSelector } from '@/redux/hooks';
 const { Text } = Typography;
 
 export const UserMembershipsTab = () => {
+    const { token } = theme.useToken();
     const { isDarkMode } = useAppSelector((state) => state.theme);
     // Lists & Pagination
     const [memberships, setMemberships] = useState<UserMembership[]>([]);
@@ -360,13 +362,13 @@ export const UserMembershipsTab = () => {
                             </Avatar>
                         )}
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 600, fontSize: '13px' }}>
+                            <span style={{ fontWeight: 600, fontSize: '14.5px' }}>
                                 {displayName}
                             </span>
-                            <span style={{ fontSize: '11px', color: '#64748b' }}>
+                            <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                                 Email: {cachedUser?.email || record.userEmail || 'N/A'}
                             </span>
-                            <span style={{ fontSize: '10px', color: '#94a3b8' }}>ID: {record.userId}</span>
+                            <span style={{ fontSize: '11.5px', color: token.colorTextDescription }}>ID: {record.userId}</span>
                         </div>
                     </Space>
                 );
@@ -397,7 +399,7 @@ export const UserMembershipsTab = () => {
             key: 'usage',
             width: 180,
             render: (_: any, record: UserMembership) => (
-                <div style={{ fontSize: '12px', color: '#64748b' }}>
+                <div style={{ fontSize: '12px', color: token.colorTextSecondary }}>
                     <div>Đã đổi: <Text strong>{record.redeemedPoints.toLocaleString('vi-VN')}</Text></div>
                     <div>Hết hạn: <Text strong type="danger">{record.expiredPoints.toLocaleString('vi-VN')}</Text></div>
                 </div>
@@ -409,7 +411,7 @@ export const UserMembershipsTab = () => {
             key: 'updatedAt',
             width: 150,
             render: (date: string, record: UserMembership) => (
-                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                <span style={{ fontSize: '12px', color: token.colorTextSecondary }}>
                     {date ? new Date(date).toLocaleDateString('vi-VN') : record.createdAt ? new Date(record.createdAt).toLocaleDateString('vi-VN') : '-'}
                 </span>
             )
@@ -503,7 +505,7 @@ export const UserMembershipsTab = () => {
             title: 'Mô tả',
             dataIndex: 'description',
             key: 'description',
-            render: (desc: string) => <span style={{ fontSize: '11.5px', color: '#475569' }}>{desc}</span>
+            render: (desc: string) => <span style={{ fontSize: '11.5px', color: token.colorTextSecondary }}>{desc}</span>
         },
         {
             title: 'Số dư sau',
@@ -518,7 +520,7 @@ export const UserMembershipsTab = () => {
         <div>
             <Card
                 title={
-                    <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                         <UserOutlined />
                         <span>Quản lý thành viên & Điểm tích lũy</span>
                     </Space>
@@ -540,7 +542,7 @@ export const UserMembershipsTab = () => {
                 style={{
                     borderRadius: '12px',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                    border: '1px solid #e2e8f0'
+                    border: `1px solid ${token.colorBorderSecondary}`
                 }}
             >
                 <div style={{ marginBottom: 16 }}>
@@ -576,7 +578,7 @@ export const UserMembershipsTab = () => {
             {/* CREATE / EDIT MEMBERSHIP MODAL */}
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <UserOutlined />
                         <span>{editingMembership ? 'Chỉnh sửa tài khoản thành viên' : 'Khai báo thành viên mới'}</span>
                     </Space>
@@ -674,7 +676,7 @@ export const UserMembershipsTab = () => {
             {/* ADJUST POINTS MODAL */}
             <Modal
                 title={
-                    <Space style={{ color: '#0284c7', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorInfo, fontWeight: 700 }}>
                         <DollarOutlined />
                         <span>Cộng/Trừ điểm thành viên</span>
                     </Space>
@@ -688,9 +690,9 @@ export const UserMembershipsTab = () => {
                 destroyOnClose
             >
                 {selectedUserForAdjust && (
-                    <div style={{ padding: '8px 12px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '8px', marginBottom: 16 }}>
+                    <div style={{ padding: '8px 12px', background: token.colorInfoBg, border: `1px solid ${token.colorInfoBorder}`, borderRadius: '8px', marginBottom: 16 }}>
                         <div>Thành viên: <Text strong>{userMap[selectedUserForAdjust.userId]?.fullName || selectedUserForAdjust.userFullName}</Text></div>
-                        <div>Số dư hiện có: <Text strong style={{ color: '#0369a1' }}>{selectedUserForAdjust.currentPoints.toLocaleString('vi-VN')} điểm</Text></div>
+                        <div>Số dư hiện có: <Text strong style={{ color: token.colorInfoText }}>{selectedUserForAdjust.currentPoints.toLocaleString('vi-VN')} điểm</Text></div>
                     </div>
                 )}
 
@@ -722,7 +724,7 @@ export const UserMembershipsTab = () => {
             {/* POINT HISTORY MODAL */}
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <HistoryOutlined />
                         <span>Lịch sử biến động điểm: {userMap[selectedUserForHistory?.userId || '']?.fullName || selectedUserForHistory?.userFullName}</span>
                     </Space>

@@ -13,7 +13,8 @@ import {
     Card,
     Typography,
     Popconfirm,
-    Tooltip
+    Tooltip,
+    theme
 } from 'antd';
 import {
     PlusOutlined,
@@ -38,6 +39,7 @@ import { getTierColor, mapNameTier } from '../constants/constatnts';
 const { Text } = Typography;
 
 export const MembershipTiersTab = () => {
+    const { token } = theme.useToken();
     const [tiers, setTiers] = useState<MembershipTier[]>([]);
     const [loading, setLoading] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
@@ -150,7 +152,7 @@ export const MembershipTiersTab = () => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             fontWeight: 'bold',
-                            fontSize: '12px'
+                            fontSize: '13.5px'
                         }}>
                             {level}
                         </div>
@@ -167,7 +169,7 @@ export const MembershipTiersTab = () => {
             key: 'minLifetimePoints',
             width: 160,
             render: (pts: number) => (
-                <span style={{ fontWeight: 600, color: '#475569' }}>
+                <span style={{ fontWeight: 600, color: token.colorTextSecondary }}>
                     {pts.toLocaleString('vi-VN')} điểm
                 </span>
             )
@@ -178,7 +180,7 @@ export const MembershipTiersTab = () => {
             key: 'pointMultiplier',
             width: 150,
             render: (mult: number) => (
-                <span style={{ fontWeight: 700, color: '#4f46e5' }}>
+                <span style={{ fontWeight: 700, color: token.colorPrimary }}>
                     x{mult.toFixed(2)}
                 </span>
             )
@@ -188,13 +190,13 @@ export const MembershipTiersTab = () => {
             key: 'discounts',
             render: (_: any, record: MembershipTier) => (
                 <Space direction="vertical" size={2}>
-                    <span style={{ fontSize: '12px' }}>
+                    <span style={{ fontSize: '13px' }}>
                         <ThunderboltOutlined style={{ color: '#ef4444', marginRight: 4 }} />
-                        Sạc pin: <Text strong type="danger">-{record.chargingDiscountPercent}%</Text>
+                        Sạc pin: <Text strong type="danger" style={{ fontSize: '13px' }}>-{record.chargingDiscountPercent}%</Text>
                     </span>
-                    <span style={{ fontSize: '12px' }}>
+                    <span style={{ fontSize: '13px' }}>
                         <CalendarOutlined style={{ color: '#3b82f6', marginRight: 4 }} />
-                        Đặt chỗ: <Text strong type="warning">-{record.bookingDiscountPercent}%</Text>
+                        Đặt chỗ: <Text strong type="warning" style={{ fontSize: '13px' }}>-{record.bookingDiscountPercent}%</Text>
                     </span>
                 </Space>
             )
@@ -215,7 +217,7 @@ export const MembershipTiersTab = () => {
             dataIndex: 'benefitDescription',
             key: 'benefitDescription',
             ellipsis: { showTitle: true },
-            render: (desc: string) => <span style={{ fontSize: '12px', color: '#64748B' }}>{desc || '-'}</span>
+            render: (desc: string) => <span style={{ fontSize: '13px', color: token.colorTextDescription }}>{desc || '-'}</span>
         },
         {
             title: 'Trạng thái',
@@ -265,7 +267,7 @@ export const MembershipTiersTab = () => {
         <div>
             <Card
                 title={
-                    <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                         <TrophyOutlined />
                         <span>Cấu hình Hạng thành viên</span>
                     </Space>
@@ -287,7 +289,7 @@ export const MembershipTiersTab = () => {
                 style={{
                     borderRadius: '12px',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                    border: '1px solid #e2e8f0'
+                    border: `1px solid ${token.colorBorderSecondary}`
                 }}
             >
                 <Table
@@ -302,7 +304,7 @@ export const MembershipTiersTab = () => {
 
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <TrophyOutlined />
                         <span>{editingTier ? 'Cập nhật Hạng thành viên' : 'Thêm Hạng thành viên mới'}</span>
                     </Space>

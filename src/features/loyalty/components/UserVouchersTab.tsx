@@ -21,7 +21,8 @@ import {
     Radio,
     Tabs,
     Tooltip,
-    Divider
+    Divider,
+    theme
 } from 'antd';
 import {
     PlusOutlined,
@@ -71,6 +72,7 @@ const CAMPAIGN_STATUS_MAP: Record<string, { label: string; color: string }> = {
 };
 
 export const UserVouchersTab = () => {
+    const { token } = theme.useToken();
     // Sub-tab State
     const [activeSubTab, setActiveSubTab] = useState('vouchers');
 
@@ -413,7 +415,7 @@ export const UserVouchersTab = () => {
         if (issued === 'POINT_REDEEM') { color = 'orange'; text = 'Đổi điểm'; }
         if (issued === 'MEMBERSHIP_REWARD') { color = 'gold'; text = 'Thưởng hạng'; }
         if (issued === 'SYSTEM_EVENT') { color = 'magenta'; text = 'Sự kiện hệ thống'; }
-        return <Tag color={color} style={{ fontSize: '10.5px' }}>{text}</Tag>;
+        return <Tag color={color} style={{ fontSize: '12px' }}>{text}</Tag>;
     };
 
     // Recalculate options for user select dynamically using cached details
@@ -464,15 +466,15 @@ export const UserVouchersTab = () => {
             width: 260,
             render: (_: any, record: UserVoucher) => (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                    <span style={{ fontWeight: 700, fontSize: '14.5px', color: token.colorTextHeading }}>
                         <GiftOutlined style={{ marginRight: 4, color: '#ec4899' }} />
                         {record.voucherCode}
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                         Mẫu: {record.templateName || 'Đang tải...'} ({record.templateCode})
                     </span>
                     {record.campaignId && (
-                        <span style={{ fontSize: '10px', color: '#6366f1', marginTop: 2 }}>
+                        <span style={{ fontSize: '12px', color: '#6366f1', marginTop: 2 }}>
                             <HistoryOutlined style={{ marginRight: 2 }} />
                             Thuộc chiến dịch
                         </span>
@@ -489,10 +491,10 @@ export const UserVouchersTab = () => {
                     <Space>
                         <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#ec4899' }} />
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 600, fontSize: '12px' }}>
+                            <span style={{ fontWeight: 600, fontSize: '13.5px' }}>
                                 {cachedUser?.fullName || record.userFullName || 'Thành viên'}
                             </span>
-                            <span style={{ fontSize: '10.5px', color: '#64748b' }}>
+                            <span style={{ fontSize: '12px', color: token.colorTextSecondary }}>
                                 Email: {cachedUser?.email || record.userEmail || 'N/A'}
                             </span>
                         </div>
@@ -509,10 +511,10 @@ export const UserVouchersTab = () => {
                 const val = record.discountValue || 0;
                 return (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontWeight: 700, color: isPercent ? '#0891b2' : '#2563eb' }}>
+                        <span style={{ fontWeight: 700, color: isPercent ? token.colorInfo : token.colorPrimary, fontSize: '13.5px' }}>
                             {isPercent ? `${val}%` : `${val.toLocaleString('vi-VN')} VND`}
                         </span>
-                        <span style={{ fontSize: '10px', color: '#94a3b8' }}>
+                        <span style={{ fontSize: '12px', color: token.colorTextDescription }}>
                             Đơn tối thiểu: {(record.minInvoiceAmount || 0).toLocaleString('vi-VN')}
                         </span>
                     </div>
@@ -539,10 +541,10 @@ export const UserVouchersTab = () => {
             key: 'expiredAt',
             width: 160,
             render: (d: string, record: UserVoucher) => (
-                <div style={{ fontSize: '11.5px', color: '#475569' }}>
+                <div style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                     <div>Hết hạn: {d ? dayjs(d).format('DD/MM/YYYY HH:mm') : 'Vô thời hạn'}</div>
                     {record.usedAt && (
-                        <div style={{ color: '#2563eb' }}>Sử dụng: {dayjs(record.usedAt).format('DD/MM/YYYY HH:mm')}</div>
+                        <div style={{ color: token.colorPrimary }}>Sử dụng: {dayjs(record.usedAt).format('DD/MM/YYYY HH:mm')}</div>
                     )}
                 </div>
             )
@@ -587,10 +589,10 @@ export const UserVouchersTab = () => {
             width: 250,
             render: (_: any, record: VoucherCampaign) => (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
+                    <span style={{ fontWeight: 700, fontSize: '14.5px', color: token.colorTextHeading }}>
                         {record.name}
                     </span>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>
                         Mẫu: {record.voucherTemplateName || 'N/A'} ({record.voucherTemplateCode})
                     </span>
                 </div>
@@ -607,7 +609,7 @@ export const UserVouchersTab = () => {
                         <Tag color={aud?.color || 'default'} style={{ width: 'fit-content' }}>
                             {aud?.label || record.audienceType}
                         </Tag>
-                        <span style={{ fontSize: '11px', color: '#64748b', marginTop: 4 }}>
+                        <span style={{ fontSize: '12.5px', color: token.colorTextSecondary, marginTop: 4 }}>
                             {renderCampaignAudienceConfig(record)}
                         </span>
                     </div>
@@ -622,11 +624,11 @@ export const UserVouchersTab = () => {
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     {record.useSharedCode ? (
                         <>
-                            <Tag color="cyan" style={{ fontSize: '11px' }}>Dùng chung mã</Tag>
-                            <span style={{ fontWeight: 700, fontSize: '12.5px', marginTop: 2 }}>{record.sharedVoucherCode}</span>
+                            <Tag color="cyan" style={{ fontSize: '12px' }}>Dùng chung mã</Tag>
+                            <span style={{ fontWeight: 700, fontSize: '14px', marginTop: 2 }}>{record.sharedVoucherCode}</span>
                         </>
                     ) : (
-                        <Tag color="blue" style={{ width: 'fit-content', fontSize: '10.5px' }}>Mã ngẫu nhiên riêng</Tag>
+                        <Tag color="blue" style={{ width: 'fit-content', fontSize: '12px' }}>Mã ngẫu nhiên riêng</Tag>
                     )}
                 </div>
             )
@@ -636,7 +638,7 @@ export const UserVouchersTab = () => {
             key: 'stats',
             width: 180,
             render: (_: any, record: VoucherCampaign) => (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '13px' }}>
                     <div>Mục tiêu: <span style={{ fontWeight: 600 }}>{record.totalTargetUsers}</span></div>
                     <div style={{ color: '#16a34a' }}>Đã gửi: <span style={{ fontWeight: 600 }}>{record.issuedCount}</span></div>
                     <div style={{ color: '#dc2626' }}>Bị bỏ qua: <span style={{ fontWeight: 600 }}>{record.skippedCount}</span></div>
@@ -658,7 +660,7 @@ export const UserVouchersTab = () => {
             key: 'dates',
             width: 180,
             render: (_: any, record: VoucherCampaign) => (
-                <div style={{ fontSize: '11px', color: '#475569' }}>
+                <div style={{ fontSize: '11px', color: token.colorTextSecondary }}>
                     <div>Ngày phát: {dayjs(record.createdAt).format('DD/MM/YYYY HH:mm')}</div>
                     <div>Hết hạn: {record.expiredAt ? dayjs(record.expiredAt).format('DD/MM/YYYY HH:mm') : 'Hạn ngày (validDays)'}</div>
                 </div>
@@ -803,7 +805,7 @@ export const UserVouchersTab = () => {
         <div>
             <Card
                 title={
-                    <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                         <GiftOutlined />
                         <span>Phân phối Voucher & Ví Voucher Người dùng</span>
                     </Space>
@@ -825,7 +827,7 @@ export const UserVouchersTab = () => {
                 style={{
                     borderRadius: '12px',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                    border: '1px solid #e2e8f0'
+                    border: `1px solid ${token.colorBorderSecondary}`
                 }}
             >
                 <Tabs
@@ -839,7 +841,7 @@ export const UserVouchersTab = () => {
 
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <GiftOutlined />
                         <span>{editingVoucher ? 'Cập nhật Voucher Người dùng' : 'Phát hành Voucher theo Chiến dịch'}</span>
                     </Space>
