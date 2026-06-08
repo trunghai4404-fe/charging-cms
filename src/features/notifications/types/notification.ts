@@ -1,4 +1,4 @@
-export type NotificationType = 'SYSTEM' | 'PAYMENT' | 'BOOKING' | 'USER' | 'ALERT';
+export type NotificationType = 'SYSTEM' | 'PROMOTION' | 'SESSION' | 'PAYMENT' | 'ALERT' | 'BOOKING' | 'USER' | 'NEARBY_AVAILABLE_STATION';
 
 export interface Notification {
     id: string;

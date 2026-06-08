@@ -1,7 +1,8 @@
 import { Modal, Space, Tag, Typography, Button } from 'antd';
-import { GlobalOutlined, UserOutlined, ClockCircleOutlined, TeamOutlined } from '@ant-design/icons';
+import { GlobalOutlined, UserOutlined, ClockCircleOutlined, TeamOutlined, BellOutlined } from '@ant-design/icons';
 import type { Notification } from '@/features/notifications/types/notification';
 import { useAppSelector } from '@/redux/hooks';
+import { NOTIFICATION_TYPE_CONFIG } from '../NotificationsPage';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -20,7 +21,13 @@ const NotificationDetailModal: React.FC<NotificationDetailModalProps> = ({
 
     if (!notification) return null;
 
-    const isSystem = notification.type === 'SYSTEM';
+    const cfg = NOTIFICATION_TYPE_CONFIG[notification.type] || {
+        label: notification.type,
+        tagColor: 'default',
+        iconColor: '#64748b',
+        bgColor: isDarkMode ? 'rgba(100, 116, 139, 0.15)' : '#f1f5f9',
+        icon: <BellOutlined />
+    };
 
     return (
         <Modal
@@ -30,18 +37,14 @@ const NotificationDetailModal: React.FC<NotificationDetailModalProps> = ({
                         width: 36,
                         height: 36,
                         borderRadius: '8px',
-                        background: isSystem
-                            ? (isDarkMode ? 'rgba(59, 130, 246, 0.15)' : '#EFF6FF')
-                            : (isDarkMode ? 'rgba(16, 185, 129, 0.15)' : '#F6FFED'),
-                        color: isSystem
-                            ? (isDarkMode ? '#3b82f6' : '#2563EB')
-                            : (isDarkMode ? '#10b981' : '#059669'),
+                        background: cfg.bgColor,
+                        color: cfg.iconColor,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: 16,
                     }}>
-                        {isSystem ? <GlobalOutlined /> : <UserOutlined />}
+                        {cfg.icon}
                     </div>
                     <span style={{ fontWeight: 700, fontSize: '15px' }}>Chi tiết thông báo</span>
                 </Space>
@@ -59,8 +62,8 @@ const NotificationDetailModal: React.FC<NotificationDetailModalProps> = ({
             <Space direction="vertical" size="middle" style={{ width: '100%', marginTop: 12 }}>
                 <div>
                     <Title level={4} style={{ marginBottom: 8, fontSize: '18px' }}>{notification.title}</Title>
-                    <Tag color={isSystem ? 'blue' : 'green'} style={{ borderRadius: '4px' }}>
-                        {notification.type}
+                    <Tag color={cfg.tagColor} style={{ borderRadius: '4px' }}>
+                        {cfg.label}
                     </Tag>
                     {notification.isSent ? (
                         <Tag color="success" style={{ marginLeft: 4, borderRadius: '4px' }}>Đã gửi</Tag>

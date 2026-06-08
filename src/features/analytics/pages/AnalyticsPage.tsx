@@ -101,7 +101,19 @@ const NOTIFICATION_COLORS: { [key: string]: string } = {
   PAYMENT: '#F59E0B',    // Amber
   ALERT: '#EF4444',      // Red
   BOOKING: '#8B5CF6',    // Purple
-  USER: '#6B7280'        // Grey
+  USER: '#6B7280',       // Grey
+  NEARBY_AVAILABLE_STATION: '#6366F1' // Indigo
+};
+
+const NOTIFICATION_TYPE_LABELS: { [key: string]: string } = {
+  SYSTEM: 'Hệ thống',
+  PROMOTION: 'Khuyến mãi',
+  SESSION: 'Phiên sạc',
+  PAYMENT: 'Thanh toán',
+  ALERT: 'Cảnh báo',
+  BOOKING: 'Đặt chỗ',
+  USER: 'Thành viên',
+  NEARBY_AVAILABLE_STATION: 'Gợi ý trạm sạc'
 };
 
 const AnalyticsPage = () => {
@@ -1043,8 +1055,8 @@ const AnalyticsPage = () => {
                               />
                               <ChartTooltip
                                 formatter={(value, name) => [
-                                  name === 'sessions_count' ? `${formatNumber(value)} phiên` : `${formatNumber(value)} kWh`,
-                                  name === 'sessions_count' ? 'Số phiên sạc' : 'Tổng điện năng tiêu thụ'
+                                  name === 'sessions_count' || name === 'Số phiên sạc' ? `${formatNumber(value)} phiên` : `${formatNumber(value)} kWh`,
+                                  name === 'sessions_count' || name === 'Số phiên sạc' ? 'Số phiên sạc' : 'Tổng điện năng tiêu thụ'
                                 ]}
                                 contentStyle={{
                                   backgroundColor: isDarkMode ? '#1f1f1f' : '#fff',
@@ -1060,7 +1072,7 @@ const AnalyticsPage = () => {
                                 fill="#10B981"
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={40}
-                                name="sessions_count"
+                                name="Số phiên sạc"
                               />
                               <Line
                                 yAxisId="right"
@@ -1069,7 +1081,7 @@ const AnalyticsPage = () => {
                                 stroke="#EB5E25"
                                 strokeWidth={2.5}
                                 dot={{ r: 4 }}
-                                name="energy_kwh"
+                                name="Tổng điện năng tiêu thụ"
                               />
                             </ComposedChart>
                           </ResponsiveContainer>
@@ -1143,11 +1155,11 @@ const AnalyticsPage = () => {
                           />
                           <ChartTooltip
                             formatter={(value, name) => [
-                              name === 'totalBookingFee' ? formatCurrency(value) : `${formatNumber(value)} lượt`,
-                              name === 'totalBookings' ? 'Tổng số đặt lịch' :
-                              name === 'successfulBookings' ? 'Thành công' :
-                              name === 'timeoutOrCancelledBookings' ? 'Quá hạn/Hủy' :
-                              name === 'totalBookingFee' ? 'Phí đặt lịch' : name
+                              name === 'totalBookingFee' || name === 'Phí đặt lịch' ? formatCurrency(value) : `${formatNumber(value)} lượt`,
+                              name === 'totalBookings' || name === 'Tổng số đặt lịch' ? 'Tổng số đặt lịch' :
+                              name === 'successfulBookings' || name === 'Thành công' ? 'Thành công' :
+                              name === 'timeoutOrCancelledBookings' || name === 'Quá hạn/Hủy' ? 'Quá hạn/Hủy' :
+                              name === 'totalBookingFee' || name === 'Phí đặt lịch' ? 'Phí đặt lịch' : name
                             ]}
                             contentStyle={{
                               backgroundColor: isDarkMode ? '#1f1f1f' : '#fff',
@@ -1165,7 +1177,7 @@ const AnalyticsPage = () => {
                             strokeWidth={2}
                             fillOpacity={1}
                             fill="url(#colorBookingFee)"
-                            name="totalBookingFee"
+                            name="Phí đặt lịch"
                           />
                           <Line
                             yAxisId="left"
@@ -1173,7 +1185,7 @@ const AnalyticsPage = () => {
                             dataKey="totalBookings"
                             stroke="#0EA5E9"
                             strokeWidth={2.5}
-                            name="totalBookings"
+                            name="Tổng số đặt lịch"
                           />
                           <Line
                             yAxisId="left"
@@ -1181,7 +1193,7 @@ const AnalyticsPage = () => {
                             dataKey="successfulBookings"
                             stroke="#10B981"
                             strokeWidth={2.5}
-                            name="successfulBookings"
+                            name="Thành công"
                           />
                           <Line
                             yAxisId="left"
@@ -1189,7 +1201,7 @@ const AnalyticsPage = () => {
                             dataKey="timeoutOrCancelledBookings"
                             stroke="#EF4444"
                             strokeWidth={2}
-                            name="timeoutOrCancelledBookings"
+                            name="Quá hạn/Hủy"
                           />
                         </AreaChart>
                       </ResponsiveContainer>
@@ -1454,7 +1466,7 @@ const AnalyticsPage = () => {
 
                     {/* Price Trend Chart & Pricing Station Performance */}
                     <Row gutter={[16, 16]}>
-                      <Col xs={24} lg={12}>
+                      <Col span={24}>
                         <Card
                           title={<span style={{ fontWeight: 650 }}>Xu hướng so sánh Giá cơ sở vs Giá thực tế (đ/kWh)</span>}
                           bordered={false}
@@ -1496,7 +1508,7 @@ const AnalyticsPage = () => {
                         </Card>
                       </Col>
 
-                      <Col xs={24} lg={12}>
+                      <Col span={24}>
                         <Card
                           title={<span style={{ fontWeight: 650 }}>Hiệu quả Giá động tại từng Trạm sạc</span>}
                           bordered={false}
@@ -1569,7 +1581,7 @@ const AnalyticsPage = () => {
                           <Space wrap size="large">
                             {notificationAnalytics.typeBreakdown.slice(0, 4).map((item) => (
                               <div key={item.type} style={{ minWidth: 90 }}>
-                                <Badge color={NOTIFICATION_COLORS[item.type] || '#888'} text={item.type} />
+                                <Badge color={NOTIFICATION_COLORS[item.type] || '#888'} text={NOTIFICATION_TYPE_LABELS[item.type] || item.type} />
                                 <div style={{ fontSize: 15, fontWeight: 700, margin: '2px 0' }}>{formatNumber(item.total)} tin</div>
                                 <Text type="secondary" style={{ fontSize: '12.5px' }}>Đã xem: {formatPercentage(item.readRate)}</Text>
                               </div>
@@ -1591,14 +1603,17 @@ const AnalyticsPage = () => {
                             <ResponsiveContainer>
                               <PieChart>
                                 <Pie
-                                  data={notificationAnalytics.typeBreakdown}
+                                  data={notificationAnalytics.typeBreakdown.map((item) => ({
+                                    ...item,
+                                    displayName: NOTIFICATION_TYPE_LABELS[item.type] || item.type
+                                  }))}
                                   cx="50%"
                                   cy="50%"
                                   innerRadius={60}
                                   outerRadius={85}
                                   paddingAngle={4}
                                   dataKey="total"
-                                  nameKey="type"
+                                  nameKey="displayName"
                                 >
                                   {notificationAnalytics.typeBreakdown.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={NOTIFICATION_COLORS[entry.type] || '#8884d8'} />
@@ -1653,7 +1668,11 @@ const AnalyticsPage = () => {
                                     key={s.key}
                                     type="monotone"
                                     dataKey={s.key}
-                                    name={s.label}
+                                    name={
+                                      s.key === 'notificationCount' ? 'Số thông báo phát hành' :
+                                      s.key === 'readCount' ? 'Số lượt đọc' :
+                                      s.label
+                                    }
                                     stroke={s.key === 'notificationCount' ? '#8B5CF6' : '#10B981'}
                                     strokeWidth={2.5}
                                     dot={{ r: 3 }}

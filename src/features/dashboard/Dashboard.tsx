@@ -646,8 +646,8 @@ const Dashboard = () => {
                         <ChartTooltip
                           formatter={(value, name) => [
                             formatCurrency(value),
-                            name === 'netRevenue' ? 'Doanh thu sạc ròng' :
-                            name === 'topupAmount' ? 'Nạp ví tài khoản' : name
+                            name === 'netRevenue' || name === 'Doanh thu sạc ròng' ? 'Doanh thu sạc ròng' :
+                            name === 'topupAmount' || name === 'Nạp ví tài khoản' ? 'Nạp ví tài khoản' : name
                           ]}
                           contentStyle={{
                             backgroundColor: isDarkMode ? '#1f1f1f' : '#fff',
@@ -664,7 +664,7 @@ const Dashboard = () => {
                           strokeWidth={2.5}
                           fillOpacity={1}
                           fill="url(#colorRevenue)"
-                          name="netRevenue"
+                          name="Doanh thu sạc ròng"
                         />
                         <Area
                           type="monotone"
@@ -673,7 +673,7 @@ const Dashboard = () => {
                           strokeWidth={2.5}
                           fillOpacity={1}
                           fill="url(#colorTopup)"
-                          name="topupAmount"
+                          name="Nạp ví tài khoản"
                         />
                       </AreaChart>
                     </ResponsiveContainer>
