@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Card, Button, Table, Space, message, Tag, Form, Modal } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, QuestionCircleOutlined } from '@ant-design/icons';
+import { Card, Button, Table, Space, message, Form, Modal, Tooltip, Typography, Badge, Tag } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined, QuestionCircleOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import callApi from '@/apis/handleApi';
 import { API_ROUTES } from '@/constants/api-routes';
 import { useDebounce } from '@/hooks/useDebounceSearch';
@@ -42,6 +42,7 @@ const ChargerPage = () => {
         loadChargers();
         loadSummary();
     }, [debouncedSearch, status, page, selectStation]);
+
     useEffect(() => {
         setPage(1);
     }, [debouncedSearch, status, selectStation]);
@@ -228,34 +229,73 @@ const ChargerPage = () => {
 
     const columns = [
         {
-            title: 'Mã thiết bị',
-            dataIndex: 'chargerCode',
-            key: 'chargerCode'
+            title: 'Thiết bị sạc',
+            key: 'charger_info',
+            render: (_: any, record: Charger) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '8px',
+                        background: 'rgba(14, 165, 233, 0.08)',
+                        color: '#0EA5E9',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '18px',
+                        flexShrink: 0
+                    }}>
+                        <ThunderboltOutlined />
+                    </div>
+                    <div>
+                        <Typography.Text style={{ fontWeight: 700, fontSize: '15px' }}>
+                            {record.displayName}
+                        </Typography.Text>
+                        <div style={{ fontSize: '12px', color: '#8c8c8c', marginTop: '2px' }}>
+                            Mã: <code style={{ background: isDarkMode ? '#2d2d2d' : '#f5f5f5', padding: '2px 6px', borderRadius: '4px', fontSize: '11px' }}>{record.chargerCode}</code>
+                        </div>
+                    </div>
+                </div>
+            )
         },
         {
-            title: 'Tên thiết bị',
-            dataIndex: 'displayName',
-            key: 'displayName'
-        },
-        {
-            title: 'Công suất',
+            title: 'Công suất tối đa',
             dataIndex: 'maxPowerW',
             key: 'maxPowerW',
-            render: (maxPowerW: number) => `${maxPowerW / 1000} kW`,
+            render: (maxPowerW: number) => {
+                const kw = maxPowerW / 1000;
+                const isFast = kw >= 30;
+                return (
+                    <Tag color={isFast ? 'volcano' : 'blue'} style={{ borderRadius: '6px', fontWeight: 600, padding: '2px 8px' }}>
+                        {isFast ? `⚡ Fast: ${kw} kW` : `${kw} kW`}
+                    </Tag>
+                );
+            },
         },
         {
-            title: 'Giá',
+            title: 'Đơn giá',
             dataIndex: 'pricePerKwh',
             key: 'pricePerKwh',
-            render: (pricePerKwh: number) => `${pricePerKwh}đ/kWh`,
+            render: (pricePerKwh: number) => (
+                <span style={{ fontWeight: 700, color: isDarkMode ? '#d9d9d9' : '#374151' }}>
+                    {pricePerKwh.toLocaleString('vi-VN')} đ<span style={{ fontWeight: 400, color: '#8c8c8c', fontSize: '12px' }}>/kWh</span>
+                </span>
+            ),
         },
         {
-            title: 'Tên trạm',
-            dataIndex: 'name',
-            key: 'name',
-            render: (_: any, record: Charger) => {
-                const station = stations.find(s => s.value === record.stationId);
-                return station ? station.label : '-';
+            title: 'Trạm sạc',
+            dataIndex: 'stationId',
+            key: 'stationId',
+            render: (stationId: string) => {
+                const station = stations.find(s => s.value === stationId);
+                return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span style={{ color: '#8c8c8c' }}>📍</span>
+                        <Typography.Text style={{ fontWeight: 500 }}>
+                            {station ? station.label : '-'}
+                        </Typography.Text>
+                    </div>
+                );
             },
         },
         {
@@ -263,21 +303,79 @@ const ChargerPage = () => {
             dataIndex: 'status',
             key: 'status',
             render: (status: ChargerStatus) => {
-                const statusConfig = CHARGER_STATUS_MAP[status] || { text: status, color: 'default' };
-                return <Tag color={statusConfig.color}>{statusConfig.text}</Tag>;
+                const config = CHARGER_STATUS_MAP[status] || { text: status, color: 'default' };
+                let badgeStatus: 'success' | 'processing' | 'warning' | 'error' | 'default' = 'default';
+                let textColor = '#9CA3AF';
+
+                switch (status) {
+                    case 'AVAILABLE':
+                        badgeStatus = 'success';
+                        textColor = isDarkMode ? '#34D399' : '#059669';
+                        break;
+                    case 'OCCUPIED':
+                        badgeStatus = 'processing';
+                        textColor = isDarkMode ? '#60A5FA' : '#0EA5E9';
+                        break;
+                    case 'MAINTENANCE':
+                        badgeStatus = 'warning';
+                        textColor = isDarkMode ? '#FBBF24' : '#D97706';
+                        break;
+                    case 'FAULT':
+                        badgeStatus = 'error';
+                        textColor = isDarkMode ? '#F87171' : '#DC2626';
+                        break;
+                    case 'OFFLINE':
+                        badgeStatus = 'default';
+                        textColor = isDarkMode ? '#9CA3AF' : '#4B5563';
+                        break;
+                    case 'RESERVED':
+                        badgeStatus = 'warning';
+                        textColor = isDarkMode ? '#C084FC' : '#7C3AED';
+                        break;
+                }
+
+                return (
+                    <Badge
+                        status={badgeStatus}
+                        text={
+                            <span style={{ color: textColor, fontWeight: 600, fontSize: '13px' }}>
+                                {config.text}
+                            </span>
+                        }
+                    />
+                );
             },
         },
         {
             title: 'Hành động',
             key: 'action',
             render: (_: any, record: Charger) => (
-                <Space>
-                    <Button
-                        icon={<EditOutlined />}
-                        onClick={() => handleEdit(record)}
-                        title="Chỉnh sửa"
-                    />
-                    <Button icon={<DeleteOutlined />} danger title="Xóa" onClick={() => handleDelete(record.id, record.displayName)} />
+                <Space size="middle">
+                    <Tooltip title="Chỉnh sửa">
+                        <Button
+                            type="text"
+                            shape="circle"
+                            icon={<EditOutlined style={{ color: '#D97706' }} />}
+                            onClick={() => handleEdit(record)}
+                            style={{
+                                background: isDarkMode ? 'rgba(217, 119, 6, 0.15)' : 'rgba(217, 119, 6, 0.08)',
+                                transition: 'all 0.2s',
+                            }}
+                        />
+                    </Tooltip>
+                    <Tooltip title="Xóa">
+                        <Button
+                            type="text"
+                            shape="circle"
+                            danger
+                            icon={<DeleteOutlined />}
+                            onClick={() => handleDelete(record.id, record.displayName)}
+                            style={{
+                                background: isDarkMode ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.08)',
+                                transition: 'all 0.2s',
+                            }}
+                        />
+                    </Tooltip>
                 </Space>
             ),
         },
@@ -290,43 +388,80 @@ const ChargerPage = () => {
     };
 
     return (
-        <Card
-            title="Danh sách thiết bị sạc"
-            styles={{
-                body: {
-                    padding: 16
-                }
-            }}
-            extra={
+        <div>
+            {/* Header Section */}
+            <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '24px'
+            }}>
+                <div>
+                    <Typography.Title level={2} style={{ margin: 0, fontWeight: 800 }}>
+                        Quản lý thiết bị sạc
+                    </Typography.Title>
+                    <Typography.Text type="secondary" style={{ fontSize: '15px' }}>
+                        Theo dõi, cấu hình và giám sát hoạt động của các trụ sạc điện trong hệ thống.
+                    </Typography.Text>
+                </div>
                 <Button
                     type="primary"
                     icon={<PlusOutlined />}
                     onClick={() => handleCreate()}
+                    style={{
+                        height: '40px',
+                        borderRadius: '10px',
+                        fontWeight: 600,
+                        boxShadow: '0 4px 12px rgba(14, 165, 233, 0.3)',
+                    }}
                 >
                     Thêm thiết bị sạc
                 </Button>
-            }
-            style={{
-                borderRadius: '12px',
-                boxShadow: isDarkMode ? '0 4px 12px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.05)',
-                border: isDarkMode ? '1px solid #303030' : 'none'
-            }}
-        >
+            </div>
 
+            {/* Stat Cards */}
             <StatCards stats={stats} />
-            <ChargerFilters search={search} status={status} selectStation={selectStation} stations={stations} onSearchChange={setSearch} onStatusChange={setStatus} onStationChange={setSelectStation} />
-            <Table
-                dataSource={chargers}
-                columns={columns}
-                rowKey="id"
-                loading={loading}
-                pagination={{
-                    current: page,
-                    pageSize: PAGE_SIZE,
-                    total: total,
-                    onChange: (p) => setPage(p)
+
+            {/* Main Content Card (Table and Filters) */}
+            <Card
+                className={isDarkMode ? "glass-panel-dark" : "glass-panel-light"}
+                style={{
+                    borderRadius: '16px',
+                    border: 'none',
+                    boxShadow: isDarkMode ? '0 10px 30px rgba(0,0,0,0.4)' : '0 10px 30px rgba(100,116,139,0.06)',
                 }}
-            />
+                styles={{
+                    body: {
+                        padding: '24px',
+                    }
+                }}
+            >
+                <ChargerFilters
+                    search={search}
+                    status={status}
+                    selectStation={selectStation}
+                    stations={stations}
+                    onSearchChange={setSearch}
+                    onStatusChange={setStatus}
+                    onStationChange={setSelectStation}
+                />
+                <Table
+                    dataSource={chargers}
+                    columns={columns}
+                    rowKey="id"
+                    loading={loading}
+                    tableLayout="fixed"
+                    pagination={{
+                        current: page,
+                        pageSize: PAGE_SIZE,
+                        total: total,
+                        onChange: (p) => setPage(p),
+                        showSizeChanger: false,
+                        style: { marginTop: '20px' }
+                    }}
+                />
+            </Card>
+
             <DrawerCharger
                 openDrawer={openDrawer}
                 setOpenDrawer={setOpenDrawer}
@@ -339,7 +474,7 @@ const ChargerPage = () => {
                 updating={updating}
                 stations={stations}
             />
-        </Card>
+        </div>
     );
 };
 

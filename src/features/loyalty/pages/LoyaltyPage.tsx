@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, Tabs, Typography, Row, Col, Statistic } from 'antd';
+import { Card, Tabs, Typography, Row, Col, Statistic, theme } from 'antd';
 import {
     TrophyOutlined,
     UserOutlined,
@@ -22,6 +22,7 @@ import {
 const { Title, Paragraph } = Typography;
 
 export default function LoyaltyPage() {
+    const { token } = theme.useToken();
     const [stats, setStats] = useState({
         tiersCount: 0,
         membersCount: 0,
@@ -64,7 +65,7 @@ export default function LoyaltyPage() {
         {
             key: 'tiers',
             label: (
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <TrophyOutlined /> Cấu hình Hạng thành viên
                 </span>
             ),
@@ -73,7 +74,7 @@ export default function LoyaltyPage() {
         {
             key: 'memberships',
             label: (
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <UserOutlined /> Thành viên & Điểm tích lũy
                 </span>
             ),
@@ -82,7 +83,7 @@ export default function LoyaltyPage() {
         {
             key: 'templates',
             label: (
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <TagsOutlined /> Mẫu Voucher khuyến mãi
                 </span>
             ),
@@ -91,7 +92,7 @@ export default function LoyaltyPage() {
         {
             key: 'user-vouchers',
             label: (
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <GiftOutlined /> Phát hành & Ví Voucher
                 </span>
             ),
@@ -100,7 +101,7 @@ export default function LoyaltyPage() {
         {
             key: 'exchange',
             label: (
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                     <ShopOutlined /> Gói đổi Voucher & Lịch sử
                 </span>
             ),
@@ -130,42 +131,42 @@ export default function LoyaltyPage() {
             {/* Statistics Cards */}
             <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
                 <Col xs={24} sm={12} md={6}>
-                    <Card style={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }} loading={loadingStats}>
+                    <Card style={{ borderRadius: '12px', border: `1px solid ${token.colorBorderSecondary}` }} loading={loadingStats}>
                         <Statistic
-                            title={<span style={{ color: '#64748b', fontWeight: 600 }}>Hạng Thành Viên</span>}
+                            title={<span style={{ color: token.colorTextDescription, fontWeight: 600 }}>Hạng Thành Viên</span>}
                             value={stats.tiersCount}
                             prefix={<TrophyOutlined style={{ color: '#eab308', marginRight: 8 }} />}
-                            valueStyle={{ color: '#1e293b', fontWeight: 800 }}
+                            valueStyle={{ color: token.colorTextHeading, fontWeight: 800 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6}>
-                    <Card style={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }} loading={loadingStats}>
+                    <Card style={{ borderRadius: '12px', border: `1px solid ${token.colorBorderSecondary}` }} loading={loadingStats}>
                         <Statistic
-                            title={<span style={{ color: '#64748b', fontWeight: 600 }}>Tổng Thành Viên</span>}
+                            title={<span style={{ color: token.colorTextDescription, fontWeight: 600 }}>Tổng Thành Viên</span>}
                             value={stats.membersCount}
                             prefix={<UserOutlined style={{ color: '#2563eb', marginRight: 8 }} />}
-                            valueStyle={{ color: '#1e293b', fontWeight: 800 }}
+                            valueStyle={{ color: token.colorTextHeading, fontWeight: 800 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6}>
-                    <Card style={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }} loading={loadingStats}>
+                    <Card style={{ borderRadius: '12px', border: `1px solid ${token.colorBorderSecondary}` }} loading={loadingStats}>
                         <Statistic
-                            title={<span style={{ color: '#64748b', fontWeight: 600 }}>Mẫu Voucher</span>}
+                            title={<span style={{ color: token.colorTextDescription, fontWeight: 600 }}>Mẫu Voucher</span>}
                             value={stats.templatesCount}
                             prefix={<TagsOutlined style={{ color: '#ec4899', marginRight: 8 }} />}
-                            valueStyle={{ color: '#1e293b', fontWeight: 800 }}
+                            valueStyle={{ color: token.colorTextHeading, fontWeight: 800 }}
                         />
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={6}>
-                    <Card style={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }} loading={loadingStats}>
+                    <Card style={{ borderRadius: '12px', border: `1px solid ${token.colorBorderSecondary}` }} loading={loadingStats}>
                         <Statistic
-                            title={<span style={{ color: '#64748b', fontWeight: 600 }}>Gói Đổi Voucher</span>}
+                            title={<span style={{ color: token.colorTextDescription, fontWeight: 600 }}>Gói Đổi Voucher</span>}
                             value={stats.exchangeOptionsCount}
                             prefix={<ShopOutlined style={{ color: '#f97316', marginRight: 8 }} />}
-                            valueStyle={{ color: '#1e293b', fontWeight: 800 }}
+                            valueStyle={{ color: token.colorTextHeading, fontWeight: 800 }}
                         />
                     </Card>
                 </Col>
@@ -175,8 +176,7 @@ export default function LoyaltyPage() {
             <Card
                 style={{
                     borderRadius: '12px',
-                    boxShadow: '0 4px 24px rgba(0,0,0,0.03)',
-                    border: '1px solid #e2e8f0'
+                    border: `1px solid ${token.colorBorderSecondary}`
                 }}
                 bodyStyle={{ padding: '24px 24px' }}
             >

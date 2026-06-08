@@ -8,7 +8,10 @@ import type {
   ChargerUtilizationResponse,
   BookingAnalyticsResponse,
   PieChartDto,
-  VoucherPerformanceResponse
+  VoucherPerformanceResponse,
+  RevenueSummaryResponse,
+  DynamicPricingResponse,
+  NotificationAnalyticsResponse
 } from "../types/analytics";
 
 export const getDashboardOverview = async (params?: AnalyticsFilterRequest) => {
@@ -60,3 +63,34 @@ export const getVoucherPerformance = async (params?: AnalyticsFilterRequest) => 
   const URL = API_ROUTES.ADMIN.ANALYTICS.VOUCHER_PERFORMANCE;
   return await callApi<VoucherPerformanceResponse>(URL, params, 'get');
 };
+
+export const getRevenueSummary = async (params?: AnalyticsFilterRequest) => {
+  const URL = API_ROUTES.ADMIN.ANALYTICS.REVENUE_SUMMARY;
+  return await callApi<RevenueSummaryResponse>(URL, params, 'get');
+};
+
+export const getDynamicPricingAnalytics = async (params?: AnalyticsFilterRequest) => {
+  const URL = API_ROUTES.ADMIN.ANALYTICS.PRICING;
+  return await callApi<DynamicPricingResponse>(URL, params, 'get');
+};
+
+export const getNotificationAnalytics = async (params?: AnalyticsFilterRequest) => {
+  const URL = API_ROUTES.ADMIN.ANALYTICS.NOTIFICATIONS;
+  return await callApi<NotificationAnalyticsResponse>(URL, params, 'get');
+};
+
+export const getExportReportUrl = (params: AnalyticsFilterRequest & { reportType: string; format?: 'csv' | 'pdf' }) => {
+  const baseUrl = API_ROUTES.ADMIN.ANALYTICS.EXPORT;
+  const queryParams = new URLSearchParams();
+  
+  if (params.reportType) queryParams.append('reportType', params.reportType);
+  if (params.format) queryParams.append('format', params.format);
+  if (params.fromDate) queryParams.append('fromDate', params.fromDate);
+  if (params.toDate) queryParams.append('toDate', params.toDate);
+  if (params.groupBy) queryParams.append('groupBy', params.groupBy);
+  if (params.stationId) queryParams.append('stationId', params.stationId);
+  if (params.chargerId) queryParams.append('chargerId', params.chargerId);
+  
+  return `${baseUrl}?${queryParams.toString()}`;
+};
+

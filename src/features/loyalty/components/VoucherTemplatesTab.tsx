@@ -14,7 +14,8 @@ import {
     Card,
     Typography,
     Popconfirm,
-    Tooltip
+    Tooltip,
+    theme
 } from 'antd';
 import {
     PlusOutlined,
@@ -38,6 +39,7 @@ import {
 const { Text } = Typography;
 
 export const VoucherTemplatesTab = () => {
+    const { token } = theme.useToken();
     const [templates, setTemplates] = useState<VoucherTemplate[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -141,9 +143,9 @@ export const VoucherTemplatesTab = () => {
             key: 'template',
             render: (_: any, record: VoucherTemplate) => (
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontWeight: 700, color: '#1e293b', fontSize: '13px' }}>{record.name}</span>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>Code: <Text code>{record.code}</Text></span>
-                    <span style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: 2 }}>{record.description}</span>
+                    <span style={{ fontWeight: 700, color: token.colorTextHeading, fontSize: '14.5px' }}>{record.name}</span>
+                    <span style={{ fontSize: '12.5px', color: token.colorTextSecondary }}>Code: <Text code style={{ fontSize: '12px' }}>{record.code}</Text></span>
+                    <span style={{ fontSize: '13px', color: token.colorTextDescription, marginTop: 2 }}>{record.description}</span>
                 </div>
             )
         },
@@ -168,9 +170,9 @@ export const VoucherTemplatesTab = () => {
             width: 140,
             render: (val: number, record: VoucherTemplate) => {
                 if (record.discountType === 'PERCENTAGE') {
-                    return <span style={{ fontWeight: 700, color: '#0891b2' }}>{val}%</span>;
+                    return <span style={{ fontWeight: 700, color: token.colorInfo, fontSize: '14px' }}>{val}%</span>;
                 }
-                return <span style={{ fontWeight: 700, color: '#2563eb' }}>{val.toLocaleString('vi-VN')} VND</span>;
+                return <span style={{ fontWeight: 700, color: token.colorPrimary, fontSize: '14px' }}>{val.toLocaleString('vi-VN')} VND</span>;
             }
         },
         {
@@ -178,13 +180,13 @@ export const VoucherTemplatesTab = () => {
             key: 'conditions',
             width: 220,
             render: (_: any, record: VoucherTemplate) => (
-                <div style={{ fontSize: '12px', color: '#475569' }}>
-                    <div>Đơn tối thiểu: <Text strong>{record.minInvoiceAmount.toLocaleString('vi-VN')} VND</Text></div>
+                <div style={{ fontSize: '13px', color: token.colorTextSecondary }}>
+                    <div>Đơn tối thiểu: <Text strong style={{ fontSize: '13px' }}>{record.minInvoiceAmount.toLocaleString('vi-VN')} VND</Text></div>
                     {record.discountType === 'PERCENTAGE' && record.maxDiscountAmount && (
-                        <div>Giảm tối đa: <Text strong type="danger">{record.maxDiscountAmount.toLocaleString('vi-VN')} VND</Text></div>
+                        <div>Giảm tối đa: <Text strong type="danger" style={{ fontSize: '13px' }}>{record.maxDiscountAmount.toLocaleString('vi-VN')} VND</Text></div>
                     )}
                     <div>Áp dụng cho:
-                        <Tag style={{ marginLeft: 4, fontSize: '10px' }} color="purple">
+                        <Tag style={{ marginLeft: 4, fontSize: '11.5px' }} color="purple">
                             {record.applicableType === 'CHARGING_INVOICE' ? 'Hóa đơn sạc' : record.applicableType === 'BOOKING' ? 'Đặt chỗ' : 'Nạp tiền'}
                         </Tag>
                     </div>
@@ -197,7 +199,7 @@ export const VoucherTemplatesTab = () => {
             key: 'usageLimit',
             width: 130,
             render: (limit: number | null) => (
-                <span style={{ fontSize: '12px' }}>
+                <span style={{ fontSize: '13px' }}>
                     {limit ? `${limit.toLocaleString('vi-VN')} lượt` : 'Vô hạn'}
                 </span>
             )
@@ -249,7 +251,7 @@ export const VoucherTemplatesTab = () => {
         <div>
             <Card
                 title={
-                    <Space style={{ color: '#4f46e5', fontSize: '16px', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontSize: '16px', fontWeight: 700 }}>
                         <FileTextOutlined />
                         <span>Quản lý danh mục mẫu Voucher (Templates)</span>
                     </Space>
@@ -271,7 +273,7 @@ export const VoucherTemplatesTab = () => {
                 style={{
                     borderRadius: '12px',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-                    border: '1px solid #e2e8f0'
+                    border: `1px solid ${token.colorBorderSecondary}`
                 }}
             >
                 <Table
@@ -292,7 +294,7 @@ export const VoucherTemplatesTab = () => {
 
             <Modal
                 title={
-                    <Space style={{ color: '#4f46e5', fontWeight: 700 }}>
+                    <Space style={{ color: token.colorPrimary, fontWeight: 700 }}>
                         <FileTextOutlined />
                         <span>{editingTemplate ? 'Cập nhật mẫu Voucher' : 'Tạo mẫu Voucher mới'}</span>
                     </Space>

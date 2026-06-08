@@ -149,3 +149,91 @@ export interface VoucherPerformanceResponse {
   range: AnalyticsRangeDto;
   items: VoucherPerformanceItemDto[];
 }
+
+export interface StationRevenueDto {
+  stationId: string;
+  stationName: string;
+  chargingGrossRevenue: number;
+  chargingDiscount: number;
+  chargingNetRevenue: number;
+  bookingRevenue: number;
+  totalRevenue: number;
+}
+
+export interface TopUserDto {
+  userId: string;
+  userPhone: string;
+  userFullName: string;
+  totalSpent: number;
+}
+
+export interface RevenueSummaryResponse {
+  range: AnalyticsRangeDto;
+  totalChargingGrossRevenue: number;
+  totalChargingDiscount: number;
+  totalChargingNetRevenue: number;
+  totalBookingRevenue: number;
+  totalTopupAmount: number;
+  paidInvoiceCount: number;
+  topupCount: number;
+  stationRevenues: StationRevenueDto[];
+  topUsers: TopUserDto[];
+  combinedRevenueTrend: TimeSeriesChartDto;
+}
+
+export interface PricingSummaryDto {
+  totalCalculations: number;
+  avgBasePrice: number;
+  avgFinalPrice: number;
+  avgTimeMultiplier: number;
+  avgOccupancyMultiplier: number;
+  avgHolidayMultiplier: number;
+  avgOccupancyRate: number;
+  appliedTimeMultiplierCount: number;
+  appliedOccupancyMultiplierCount: number;
+  appliedHolidayMultiplierCount: number;
+}
+
+export interface PricingStationItemDto {
+  stationId: string;
+  stationName: string;
+  totalCalculations: number;
+  avgBasePrice: number;
+  avgFinalPrice: number;
+  avgTimeMultiplier: number;
+  avgOccupancyMultiplier: number;
+  avgHolidayMultiplier: number;
+  avgOccupancyRate: number;
+}
+
+export interface DynamicPricingResponse {
+  range: AnalyticsRangeDto;
+  summary: PricingSummaryDto;
+  stationItems: PricingStationItemDto[];
+  priceTrend: TimeSeriesChartDto;
+}
+
+export interface NotificationSummaryDto {
+  totalNotifications: number;
+  sentCount: number;
+  pendingCount: number;
+  readCount: number;
+  unreadCount: number;
+  readRate: number;
+}
+
+export interface NotificationTypeBreakdownDto {
+  type: string;
+  total: number;
+  sent: number;
+  read: number;
+  readRate: number;
+}
+
+export interface NotificationAnalyticsResponse {
+  range: AnalyticsRangeDto;
+  summary: NotificationSummaryDto;
+  typeBreakdown: NotificationTypeBreakdownDto[];
+  notificationVolumeTrend: TimeSeriesChartDto;
+}
+

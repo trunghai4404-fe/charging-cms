@@ -1,35 +1,63 @@
-import { STATION_STATUS_MAP, type Status } from '@/features/stations/types/station';
-import { Input, Select } from 'antd';
+import { type Status } from '@/features/stations/types/station';
+import { Input, Segmented } from 'antd';
+import { SearchOutlined, CheckCircleOutlined, CloseCircleOutlined, AppstoreOutlined } from '@ant-design/icons';
 
 interface Props {
     search: string;
-    status: Status;
+    status: Status | 'ALL';
     onSearchChange: (v: string) => void;
-    onStatusChange: (v: Status) => void;
+    onStatusChange: (v: Status | 'ALL') => void;
 }
 
 const Filters = ({ search, status, onSearchChange, onStatusChange }: Props) => {
     return (
         <div style={{
             display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             gap: '16px',
-            marginBottom: '16px',
+            marginBottom: '20px',
+            flexWrap: 'wrap',
         }}>
-            <Input.Search
+            <Input
+                placeholder="Tìm kiếm theo tên hoặc địa chỉ trạm sạc..."
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Tìm kiếm theo tên hoặc địa chỉ trạm sạc"
+                prefix={<SearchOutlined style={{ color: '#bfbfbf', marginRight: '6px' }} />}
+                allowClear
                 style={{
-                    maxWidth: "600px"
+                    maxWidth: '450px',
+                    height: '40px',
+                    borderRadius: '10px',
                 }}
-
-
             />
-            <Select
-                placeholder="Trạng thái"
+            <Segmented
                 value={status}
-                onChange={(value: Status) => onStatusChange(value)}
-                options={Object.entries(STATION_STATUS_MAP).map(([key, value]) => ({ label: value.text, value: key }))}
+                onChange={(value) => onStatusChange(value as Status | 'ALL')}
+                options={[
+                    {
+                        label: 'Tất cả',
+                        value: 'ALL',
+                        icon: <AppstoreOutlined />
+                    },
+                    {
+                        label: 'Đang hoạt động',
+                        value: 'ACTIVE',
+                        icon: <CheckCircleOutlined style={{ color: '#10B981' }} />
+                    },
+                    {
+                        label: 'Ngừng hoạt động',
+                        value: 'INACTIVE',
+                        icon: <CloseCircleOutlined style={{ color: '#EF4444' }} />
+                    },
+                ]}
+                style={{
+                    height: '40px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    borderRadius: '10px',
+                    padding: '2px 4px',
+                }}
             />
         </div>
     )

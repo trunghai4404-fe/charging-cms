@@ -45,7 +45,7 @@ const UsersPage = () => {
             setTotal(response.data.total);
         } catch (error) {
             console.error('Failed to fetch users:', error);
-            message.error('Failed to load users');
+            message.error('Không thể tải danh sách người dùng');
         } finally {
             setLoading(false);
         }
@@ -94,12 +94,12 @@ const UsersPage = () => {
             if (data.roles && data.roles.length > 0) {
                 await updateUserRoles(userId, { roles: data.roles } as UpdateUserRolesRequest);
             }
-            message.success('User updated successfully');
+            message.success('Cập nhật người dùng thành công');
             setFormModalVisible(false);
             fetchUsers();
         } catch (error) {
             console.error('Failed to update user:', error);
-            message.error('Failed to update user');
+            message.error('Cập nhật người dùng thất bại');
         } finally {
             setFormLoading(false);
         }
@@ -118,7 +118,7 @@ const UsersPage = () => {
 
     const columns = [
         {
-            title: 'User',
+            title: 'Người dùng',
             dataIndex: 'fullName',
             key: 'fullName',
             render: (fullName: string, record: UserDetail) => (
@@ -149,8 +149,8 @@ const UsersPage = () => {
                         </div>
                     )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <Text strong>{fullName}</Text>
-                        <Text type="secondary" style={{ fontSize: 12 }}>
+                        <Text strong style={{ fontSize: '14.5px' }}>{fullName}</Text>
+                        <Text type="secondary" style={{ fontSize: '12.5px' }}>
                             {record.email || record.phone || 'N/A'}
                         </Text>
                     </div>
@@ -158,7 +158,7 @@ const UsersPage = () => {
             ),
         },
         {
-            title: 'Roles',
+            title: 'Vai trò',
             dataIndex: 'roles',
             key: 'roles',
             render: (roles: UserRole[]) => (
@@ -167,6 +167,7 @@ const UsersPage = () => {
                         <Tag
                             key={role}
                             color={getRoleColor(role)}
+                            style={{ fontSize: '12px' }}
                         >
                             {role}
                         </Tag>
@@ -175,22 +176,23 @@ const UsersPage = () => {
             ),
         },
         {
-            title: 'Status',
+            title: 'Trạng thái',
             dataIndex: 'isActive',
             key: 'isActive',
             render: (isActive: boolean) => (
                 <Badge
                     status={isActive ? 'success' : 'error'}
-                    text={isActive ? 'Active' : 'Inactive'}
+                    text={isActive ? 'Hoạt động' : 'Khóa'}
+                    style={{ fontSize: '13px' }}
                 />
             ),
         },
         {
-            title: 'Verified',
+            title: 'Xác minh',
             dataIndex: 'isVerified',
             key: 'isVerified',
             render: (isVerified: boolean) => (
-                <Tooltip title={isVerified ? 'Verified' : 'Unverified'}>
+                <Tooltip title={isVerified ? 'Đã xác minh' : 'Chưa xác minh'}>
                     {isVerified ? (
                         <CheckCircleOutlined style={{ color: isDarkMode ? '#34D399' : '#059669', fontSize: 18 }} />
                     ) : (
@@ -200,36 +202,36 @@ const UsersPage = () => {
             ),
         },
         {
-            title: 'Vehicle',
+            title: 'Phương tiện',
             key: 'vehicle',
             render: (_: unknown, record: UserDetail) => {
                 const vehicleName = record.vehicleModel ? record.vehicleModel.modelName : '-';
-                return <Text type="secondary">{vehicleName}</Text>;
+                return <Text type="secondary" style={{ fontSize: '13px' }}>{vehicleName}</Text>;
             },
         },
         {
-            title: 'Last Login',
+            title: 'Đăng nhập cuối',
             dataIndex: 'lastLoginAt',
             key: 'lastLoginAt',
             render: (lastLoginAt?: string | null) => (
-                <Text type="secondary">
-                    {lastLoginAt ? new Date(lastLoginAt).toLocaleDateString('vi-VN') : 'Never'}
+                <Text type="secondary" style={{ fontSize: '13px' }}>
+                    {lastLoginAt ? new Date(lastLoginAt).toLocaleString('vi-VN') : 'Chưa từng'}
                 </Text>
             ),
         },
         {
-            title: 'Actions',
+            title: 'Hành động',
             key: 'actions',
             render: (_: unknown, record: UserDetail) => (
                 <Space>
-                    <Tooltip title="View Details">
+                    <Tooltip title="Xem chi tiết">
                         <Button
                             type="link"
                             icon={<EyeOutlined />}
                             onClick={() => handleViewDetail(record)}
                         />
                     </Tooltip>
-                    <Tooltip title="Edit User">
+                    <Tooltip title="Chỉnh sửa">
                         <Button
                             type="link"
                             icon={<EditOutlined />}
@@ -243,7 +245,7 @@ const UsersPage = () => {
 
     return (
         <Card
-            title="User Management"
+            title="Quản lý người dùng"
             styles={{
                 body: {
                     padding: 16
@@ -257,7 +259,7 @@ const UsersPage = () => {
         >
             <div style={{ marginBottom: 16, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <Input
-                    placeholder="Search by name, email, phone..."
+                    placeholder="Tìm kiếm theo tên, email, số điện thoại..."
                     prefix={<SearchOutlined />}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -266,24 +268,24 @@ const UsersPage = () => {
                     style={{ width: 300 }}
                 />
                 <Select
-                    placeholder="Filter by Status"
+                    placeholder="Lọc theo Trạng thái"
                     allowClear
                     value={isActive}
                     onChange={handleStatusFilter}
                     style={{ width: 150 }}
                 >
-                    <Select.Option value={true}>Active</Select.Option>
-                    <Select.Option value={false}>Inactive</Select.Option>
+                    <Select.Option value={true}>Hoạt động</Select.Option>
+                    <Select.Option value={false}>Khóa</Select.Option>
                 </Select>
                 <Select
-                    placeholder="Filter by Verified"
+                    placeholder="Lọc theo Xác minh"
                     allowClear
                     value={isVerified}
                     onChange={handleVerifiedFilter}
                     style={{ width: 150 }}
                 >
-                    <Select.Option value={true}>Verified</Select.Option>
-                    <Select.Option value={false}>Unverified</Select.Option>
+                    <Select.Option value={true}>Đã xác minh</Select.Option>
+                    <Select.Option value={false}>Chưa xác minh</Select.Option>
                 </Select>
             </div>
 
@@ -299,7 +301,7 @@ const UsersPage = () => {
                     showSizeChanger: true,
                     showQuickJumper: true,
                     pageSizeOptions: ['10', '20', '50', '100'],
-                    // showTotal: (total, range) => `Showing ${range[0]}-${range[1]} of ${total} users`,
+                    showTotal: (total, range) => `Hiển thị ${range[0]} - ${range[1]} trong tổng số ${total} người dùng`,
                     onChange: (p, size) => {
                         setPage(p);
                         setPageSize(size);

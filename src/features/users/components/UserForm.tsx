@@ -15,9 +15,9 @@ interface UserFormProps {
 }
 
 const availableRoles: { label: string; value: UserRole; description: string }[] = [
-    { label: 'Admin', value: 'ADMIN', description: 'Full system access' },
-    { label: 'Operator', value: 'OPERATOR', description: 'Manage stations and chargers' },
-    { label: 'User', value: 'USER', description: 'Basic charging access' },
+    { label: 'Quản trị viên (Admin)', value: 'ADMIN', description: 'Toàn quyền truy cập hệ thống' },
+    { label: 'Điều hành viên (Operator)', value: 'OPERATOR', description: 'Quản lý trạm sạc và thiết bị' },
+    { label: 'Người dùng (User)', value: 'USER', description: 'Quyền truy cập sạc cơ bản' },
 ];
 
 const UserForm: React.FC<UserFormProps> = ({
@@ -85,7 +85,7 @@ const UserForm: React.FC<UserFormProps> = ({
                         {user.fullName.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                        <Title level={4} style={{ margin: 0, fontSize: 16 }}>Edit User</Title>
+                        <Title level={4} style={{ margin: 0, fontSize: 16 }}>Chỉnh sửa thông tin</Title>
                         <Text type="secondary">{user.fullName}</Text>
                     </div>
                 </div>
@@ -95,7 +95,7 @@ const UserForm: React.FC<UserFormProps> = ({
             footer={
                 <Space>
                     <Button onClick={onClose} disabled={loading}>
-                        Cancel
+                        Hủy
                     </Button>
                     <Button
                         type="primary"
@@ -103,7 +103,7 @@ const UserForm: React.FC<UserFormProps> = ({
                         loading={loading}
                         icon={<UserSwitchOutlined />}
                     >
-                        Save Changes
+                        Lưu thay đổi
                     </Button>
                 </Space>
             }
@@ -111,11 +111,11 @@ const UserForm: React.FC<UserFormProps> = ({
         >
             <div style={{ padding: '8px 0' }}>
                 <Alert
-                    message="Account Status"
+                    message="Trạng thái tài khoản"
                     description={
                         isActive
-                            ? 'This user account is currently active and can access the system.'
-                            : 'This user account is inactive and cannot access the system.'
+                            ? 'Tài khoản người dùng này hiện đang hoạt động và có quyền truy cập hệ thống.'
+                            : 'Tài khoản người dùng này hiện đã bị khóa và không thể truy cập hệ thống.'
                     }
                     type={isActive ? 'success' : 'warning'}
                     showIcon
@@ -125,30 +125,30 @@ const UserForm: React.FC<UserFormProps> = ({
 
                 <Form form={form} layout="vertical">
                     <Divider style={{ margin: '16px 0', color: isDarkMode ? '#9CA3AF' : '#6B7280', fontSize: 13, fontWeight: 600 }}>
-                        <UserSwitchOutlined style={{ color: '#2563EB', marginRight: 6 }} /> Account Status
+                        <UserSwitchOutlined style={{ color: '#2563EB', marginRight: 6 }} /> Trạng thái tài khoản
                     </Divider>
 
-                    <Form.Item name="isActive" label="Active Status">
+                    <Form.Item name="isActive" label="Trạng thái hoạt động">
                         <Switch
                             checked={isActive}
                             onChange={setIsActive}
-                            checkedChildren="Active"
-                            unCheckedChildren="Inactive"
+                            checkedChildren="Hoạt động"
+                            unCheckedChildren="Khóa"
                             size="default"
                         />
                     </Form.Item>
 
                     <Divider style={{ margin: '16px 0', color: isDarkMode ? '#9CA3AF' : '#6B7280', fontSize: 13, fontWeight: 600 }}>
-                        <SafetyOutlined style={{ color: '#2563EB', marginRight: 6 }} /> User Roles
+                        <SafetyOutlined style={{ color: '#2563EB', marginRight: 6 }} /> Vai trò người dùng
                     </Divider>
 
                     <Form.Item
                         name="roles"
-                        label="Assign Roles"
+                        label="Gán vai trò"
                         rules={[
                             {
                                 required: true,
-                                message: 'Please select at least one role',
+                                message: 'Vui lòng chọn ít nhất một vai trò',
                             },
                         ]}
                     >
@@ -190,7 +190,7 @@ const UserForm: React.FC<UserFormProps> = ({
                     alignItems: 'center',
                     gap: 8,
                 }}>
-                    <Text type="secondary" style={{ fontSize: 12, textTransform: 'uppercase', fontWeight: 600 }}>Current User ID:</Text>
+                    <Text type="secondary" style={{ fontSize: 12, textTransform: 'uppercase', fontWeight: 600 }}>ID người dùng:</Text>
                     <Text code style={{ fontSize: 12, fontFamily: 'monospace' }}>{user.id}</Text>
                 </div>
             </div>

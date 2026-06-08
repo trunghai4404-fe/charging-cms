@@ -175,7 +175,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         onEdit(userDetail);
                     }}
                 >
-                    Edit User
+                    Chỉnh sửa
                 </Button>
             }
             width={700}
@@ -183,7 +183,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
             <div style={{ padding: '8px 0' }}>
                 <div style={{ marginBottom: 16 }}>
                     <Title level={5} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                        <SafetyCertificateOutlined style={{ color: '#2563EB' }} /> Account Status
+                        <SafetyCertificateOutlined style={{ color: '#2563EB' }} /> Trạng thái tài khoản
                     </Title>
                     <Space direction="vertical" size="small" style={{ width: '100%' }}>
                         <div style={{
@@ -195,10 +195,10 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             borderRadius: 8,
                             border: isDarkMode ? '1px solid #2d2d34' : 'none'
                         }}>
-                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Account Status</Text>
+                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Trạng thái tài khoản</Text>
                             <Badge
                                 status={userDetail.isActive ? 'success' : 'error'}
-                                text={userDetail.isActive ? 'Active' : 'Inactive'}
+                                text={userDetail.isActive ? 'Hoạt động' : 'Khóa'}
                             />
                         </div>
                         <div style={{
@@ -210,17 +210,17 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             borderRadius: 8,
                             border: isDarkMode ? '1px solid #2d2d34' : 'none'
                         }}>
-                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Verification Status</Text>
+                            <Text style={{ fontSize: 13, color: isDarkMode ? '#9CA3AF' : '#6B7280', fontWeight: 500 }}>Trạng thái xác minh</Text>
                             <Space>
                                 {userDetail.isVerified ? (
                                     <>
                                         <CheckCircleOutlined style={{ color: isDarkMode ? '#34D399' : '#059669', fontSize: 18 }} />
-                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#34D399' : '#059669' }}>Verified</Text>
+                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#34D399' : '#059669' }}>Đã xác minh</Text>
                                     </>
                                 ) : (
                                     <>
                                         <CloseCircleOutlined style={{ color: isDarkMode ? '#6B7280' : '#9CA3AF', fontSize: 18 }} />
-                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#9CA3AF' : '#9CA3AF' }}>Unverified</Text>
+                                        <Text style={{ fontSize: 14, fontWeight: 600, color: isDarkMode ? '#9CA3AF' : '#9CA3AF' }}>Chưa xác minh</Text>
                                     </>
                                 )}
                             </Space>
@@ -232,10 +232,10 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
                 <div style={{ marginBottom: 16 }}>
                     <Title level={5} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                        <UserOutlined style={{ color: '#2563EB' }} /> Contact Information
+                        <UserOutlined style={{ color: '#2563EB' }} /> Thông tin liên hệ
                     </Title>
                     <Descriptions column={1} size="small">
-                        <Descriptions.Item label="Full Name">{userDetail.fullName}</Descriptions.Item>
+                        <Descriptions.Item label="Họ và tên">{userDetail.fullName}</Descriptions.Item>
                         <Descriptions.Item label="Email">
                             {userDetail.email ? (
                                 <Space>
@@ -243,17 +243,17 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                                     <Text>{userDetail.email}</Text>
                                 </Space>
                             ) : (
-                                <Text type="secondary">Not provided</Text>
+                                <Text type="secondary">Chưa cung cấp</Text>
                             )}
                         </Descriptions.Item>
-                        <Descriptions.Item label="Phone">
+                        <Descriptions.Item label="Số điện thoại">
                             {userDetail.phone ? (
                                 <Space>
                                     <PhoneOutlined />
                                     <Text>{userDetail.phone}</Text>
                                 </Space>
                             ) : (
-                                <Text type="secondary">Not provided</Text>
+                                <Text type="secondary">Chưa cung cấp</Text>
                             )}
                         </Descriptions.Item>
                     </Descriptions>
@@ -263,7 +263,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
 
                 <div style={{ marginBottom: 16 }}>
                     <Title level={5} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-                        <CarOutlined style={{ color: '#2563EB' }} /> Vehicle Information
+                        <CarOutlined style={{ color: '#2563EB' }} /> Thông tin phương tiện
                     </Title>
                     {userDetail.vehicleModel ? (
                         <div style={{
@@ -311,24 +311,24 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                                     flexShrink: 0
                                 }}>
                                     <CarOutlined style={{ fontSize: 24, marginBottom: 4 }} />
-                                    <span>No Image</span>
+                                    <span>Không có ảnh</span>
                                 </div>
                             )}
                             <div style={{ flex: 1, minWidth: 200 }}>
                                 <Descriptions column={1} size="small" style={{ width: '100%' }}>
-                                    <Descriptions.Item label="Brand" labelStyle={{ fontWeight: 600 }}>
+                                    <Descriptions.Item label="Hãng xe" labelStyle={{ fontWeight: 600 }}>
                                         <Text strong>{userDetail.vehicleModel.brand}</Text>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Model" labelStyle={{ fontWeight: 600 }}>
+                                    <Descriptions.Item label="Dòng xe" labelStyle={{ fontWeight: 600 }}>
                                         <Text strong>{userDetail.vehicleModel.modelName}</Text>
                                     </Descriptions.Item>
                                     {userDetail.vehicleModel.batteryCapacityKwh !== undefined && (
-                                        <Descriptions.Item label="Battery Capacity">
+                                        <Descriptions.Item label="Dung lượng pin">
                                             <Text>{userDetail.vehicleModel.batteryCapacityKwh} kWh</Text>
                                         </Descriptions.Item>
                                     )}
                                     {userDetail.vehicleModel.energyConsumptionKwhPerKm !== undefined && (
-                                        <Descriptions.Item label="Energy Consumption">
+                                        <Descriptions.Item label="Mức tiêu hao">
                                             <Text>{userDetail.vehicleModel.energyConsumptionKwhPerKm} kWh/km</Text>
                                         </Descriptions.Item>
                                     )}
@@ -365,7 +365,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = ({
                             </div>
                         </div>
                     ) : (
-                        <Text type="secondary">No vehicle registered</Text>
+                        <Text type="secondary">Chưa đăng ký phương tiện</Text>
                     )}
                 </div>
 

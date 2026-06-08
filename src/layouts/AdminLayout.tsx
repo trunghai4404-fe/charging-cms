@@ -48,7 +48,7 @@ const AdminLayout = () => {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <AppSidebar />
-      <Layout>
+      <Layout style={{ minWidth: 0, overflow: 'hidden' }}>
         <AppHeader />
         <Content
           style={{
