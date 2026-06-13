@@ -118,6 +118,10 @@ body {
   transform: translateY(-5px);
 }
 
+.premium-card-no-hover:hover {
+  transform: none !important;
+}
+
 /* Light mode card pop-out */
 .premium-card-light {
   background: #ffffff !important;
