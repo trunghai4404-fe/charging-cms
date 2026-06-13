@@ -17,6 +17,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { EvCharger } from 'lucide-react';
 import { useAppSelector } from '@/redux/hooks';
+import logo from '@/assets/logo.png';
+import favicon from '@/assets/favicon.svg';
 
 const { Sider } = Layout;
 
@@ -141,7 +143,7 @@ const AppSidebar = () => {
         >
           {/* Logo khi mở rộng */}
           <img
-            src="./src/assets/logo.png"
+            src={logo}
             alt="EV Logo"
             style={{
               position: 'absolute',
@@ -157,7 +159,7 @@ const AppSidebar = () => {
           />
           {/* Logo khi thu nhỏ */}
           <img
-            src="./src/assets/favicon.svg"
+            src={favicon}
             alt="EV Mini Logo"
             style={{
               position: 'absolute',

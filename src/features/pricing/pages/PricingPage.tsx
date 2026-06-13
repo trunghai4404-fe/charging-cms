@@ -20,6 +20,7 @@ import { getListChargers } from '@/features/chargers/services/charger.services';
 import type { Station } from '@/features/stations/types/station';
 import type { Charger } from '@/features/chargers/types/chargers';
 import { PricingRuleDrawer } from '../components/PricingRuleDrawer';
+import { LABEL_TEXT_MAP } from '../components/SubRulesManager';
 
 export default function PricingPage() {
   const { isDarkMode } = useAppSelector((state) => state.theme);
@@ -48,12 +49,13 @@ export default function PricingPage() {
     fetchGlobalDropdowns();
   }, []);
 
+  const mainCardClass = isDarkMode ? 'premium-card premium-card-dark premium-card-no-hover' : 'premium-card premium-card-light premium-card-no-hover';
   const cardClass = isDarkMode ? 'premium-card premium-card-dark' : 'premium-card premium-card-light';
   const panelClass = isDarkMode ? 'glass-panel-dark' : 'glass-panel-light';
 
   return (
     <Card
-      className={cardClass}
+      className={mainCardClass}
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <PercentageOutlined style={{ fontSize: 22, color: '#2563EB' }} />
@@ -771,7 +773,7 @@ function LogsTabTab({ stations, chargers, panelClass }: LogsTabProps) {
               title: 'Nhãn',
               dataIndex: 'label',
               key: 'label',
-              render: (l: any) => l ? <Tag color="cyan">{l}</Tag> : '-'
+              render: (l: any) => l ? <Tag color="cyan">{LABEL_TEXT_MAP[l] || l}</Tag> : '-'
             },
             {
               title: 'Hệ số',
@@ -833,7 +835,7 @@ function LogsTabTab({ stations, chargers, panelClass }: LogsTabProps) {
             </Select>
           </Col>
           <Col xs={24} sm={12} md={6}>
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>User ID</div>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>Mã người dùng (User ID)</div>
             <Input
               allowClear
               placeholder="Nhập mã user cần tra cứu"
@@ -1025,7 +1027,7 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
                   </div>
                   {previewResult.priceLabel && (
                     <Tag color="red" style={{ fontSize: 13, padding: '2px 10px', fontWeight: 'bold' }}>
-                      {previewResult.priceLabel}
+                      {LABEL_TEXT_MAP[previewResult.priceLabel] || previewResult.priceLabel}
                     </Tag>
                   )}
                 </div>
@@ -1058,11 +1060,20 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
               {/* Mathematical formula visualization */}
               <div style={{ padding: 16, background: isDarkMode ? '#1e1e24' : '#F1F5F9', borderRadius: 8, marginBottom: 20 }}>
                 <div style={{ fontSize: 13, textTransform: 'uppercase', color: '#64748B', fontWeight: 700, marginBottom: 8 }}>
-                  Mô phỏng công thức nhân hệ số
+                  Mô phỏng công thức tính giá
                 </div>
-                <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'monospace' }}>
-                  {previewResult.basePricePerKwh} VND * {previewResult.timeMultiplier} (Giờ) * {previewResult.occupancyMultiplier} (Mật độ) * {previewResult.holidayMultiplier} (Ngày lễ) = <span style={{ color: '#2563EB' }}>{previewResult.finalPricePerKwh} VND/kWh</span>
-                </div>
+                {Math.abs(previewResult.finalPricePerKwh - (previewResult.basePricePerKwh * (previewResult.timeMultiplier || 1) * (previewResult.occupancyMultiplier || 1) * (previewResult.holidayMultiplier || 1))) <= 1 ? (
+                  <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'monospace' }}>
+                    {previewResult.basePricePerKwh?.toLocaleString()} VND * {Number(previewResult.timeMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} (Giờ) * {Number(previewResult.occupancyMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} (Mật độ) * {Number(previewResult.holidayMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} (Ngày lễ) = <span style={{ color: '#2563EB' }}>{previewResult.finalPricePerKwh?.toLocaleString()} VND/kWh</span>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'monospace' }}>
+                    Giá cơ sở: {previewResult.basePricePerKwh?.toLocaleString()} VND ➡️ <span style={{ color: '#2563EB' }}>Giá áp dụng: {previewResult.finalPricePerKwh?.toLocaleString()} VND/kWh</span>
+                    <div style={{ fontSize: 13, color: '#FF7A45', marginTop: 4, fontWeight: 'normal' }}>
+                      * Áp dụng giá cố định ghi đè (Quy tắc áp dụng giá cố định cụ thể thay vì nhân hệ số)
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Multiplier Details */}
@@ -1070,20 +1081,20 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
                 <Col span={8}>
                   <Card size="small" bordered style={{ textAlign: 'center' }}>
                     <div style={{ color: '#64748B', fontSize: 12 }}>Hệ số giờ</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{previewResult.timeMultiplier}</div>
+                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{Number(previewResult.timeMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
                   </Card>
                 </Col>
                 <Col span={8}>
                   <Card size="small" bordered style={{ textAlign: 'center' }}>
                     <div style={{ color: '#64748B', fontSize: 12 }}>Hệ số mật độ</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{previewResult.occupancyMultiplier}</div>
-                    <div style={{ fontSize: 11, color: '#94A3B8' }}>Trạm bận: {previewResult.occupancyRate}%</div>
+                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{Number(previewResult.occupancyMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+                    <div style={{ fontSize: 11, color: '#94A3B8' }}>Trạm bận: {Number(previewResult.occupancyRate || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 1 })}%</div>
                   </Card>
                 </Col>
                 <Col span={8}>
                   <Card size="small" bordered style={{ textAlign: 'center' }}>
                     <div style={{ color: '#64748B', fontSize: 12 }}>Hệ số ngày lễ</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{previewResult.holidayMultiplier}</div>
+                    <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>x{Number(previewResult.holidayMultiplier || 1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
                   </Card>
                 </Col>
               </Row>
@@ -1097,7 +1108,7 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
               )}
 
               {/* Active Rules match list */}
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Các quy tắc khớp (Rule matches)</div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 8 }}>Các quy tắc áp dụng</div>
               <Table
                 dataSource={previewResult.appliedRules || []}
                 rowKey="ruleId"
@@ -1105,7 +1116,7 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
                 size="small"
                 columns={[
                   {
-                    title: 'Loại',
+                    title: 'Loại quy tắc',
                     dataIndex: 'type',
                     key: 'type',
                     render: (t: any) => {
@@ -1114,13 +1125,17 @@ function PreviewTabTab({ stations, chargers, isDarkMode, cardClass }: PreviewTab
                     }
                   },
                   {
-                    title: 'Hệ số',
-                    dataIndex: 'multiplier',
-                    key: 'multiplier',
-                    render: (m: any) => m ? `x${m}` : '-'
+                    title: 'Hệ số / Giá cố định',
+                    key: 'ruleEffect',
+                    render: (_: any, record: any) => {
+                      if (record.fixedPricePerKwh) {
+                        return <Tag color="purple">Ghi đè: {record.fixedPricePerKwh.toLocaleString()} VND</Tag>;
+                      }
+                      return record.multiplier ? `x${record.multiplier}` : '-';
+                    }
                   },
                   {
-                    title: 'Lý do áp dụng (Breakdown)',
+                    title: 'Lý do áp dụng',
                     dataIndex: 'reason',
                     key: 'reason'
                   }

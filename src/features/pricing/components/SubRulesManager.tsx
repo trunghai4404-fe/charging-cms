@@ -10,6 +10,16 @@ import {
   getHolidays, createHoliday, updateHoliday, deleteHoliday
 } from '../services/pricing.services';
 
+export const LABEL_TEXT_MAP: Record<string, string> = {
+  PEAK: 'Cao điểm',
+  NORMAL: 'Bình thường',
+  OFF_PEAK: 'Thấp điểm',
+  LOW: 'Mật độ thấp',
+  MEDIUM: 'Mật độ trung bình',
+  HIGH: 'Mật độ cao',
+  FULL: 'Bận hoàn toàn',
+};
+
 interface SubRulesManagerProps {
   rule: PricingRule;
 }
@@ -70,7 +80,7 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
   const handleEdit = (record: any) => {
     setEditingItem(record);
     form.resetFields();
-    
+
     if (rule.ruleType === 'TIME_BASED') {
       form.setFieldsValue({
         dayOfWeek: record.dayOfWeek,
@@ -190,7 +200,7 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
         title: 'Nhãn',
         dataIndex: 'label',
         key: 'label',
-        render: (val: string | null) => val ? <Tag color="cyan">{val}</Tag> : '-',
+        render: (val: string | null) => val ? <Tag color="cyan">{LABEL_TEXT_MAP[val] || val}</Tag> : '-',
       },
     ];
   } else if (rule.ruleType === 'OCCUPANCY_BASED') {
@@ -217,7 +227,7 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
         title: 'Nhãn',
         dataIndex: 'label',
         key: 'label',
-        render: (val: string | null) => val ? <Tag color="orange">{val}</Tag> : '-',
+        render: (val: string | null) => val ? <Tag color="orange">{LABEL_TEXT_MAP[val] || val}</Tag> : '-',
       },
     ];
   } else if (rule.ruleType === 'HOLIDAY') {
@@ -340,8 +350,12 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
                   <InputNumber min={0} step={100} placeholder="Bỏ trống nếu không override" style={{ width: '100%' }} />
                 </Form.Item>
               </div>
-              <Form.Item name="label" label="Nhãn (ví dụ: PEAK, OFF_PEAK)">
-                <Input placeholder="ví dụ: PEAK" />
+              <Form.Item name="label" label="Nhãn quy tắc" rules={[{ required: true, message: 'Vui lòng chọn nhãn' }]}>
+                <Select placeholder="Chọn nhãn" allowClear>
+                  <Select.Option value="PEAK">Giờ cao điểm</Select.Option>
+                  <Select.Option value="NORMAL">Giờ bình thường</Select.Option>
+                  <Select.Option value="OFF_PEAK">Giờ thấp điểm</Select.Option>
+                </Select>
               </Form.Item>
             </>
           )}
@@ -367,7 +381,7 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
                     }),
                   ]}
                 >
-                  <InputNumber min={0} max={100} placeholder="Ví dụ: 70" style={{ width: '100%' }} />
+                  <InputNumber min={0} max={100} step={0.1} placeholder="Ví dụ: 70" style={{ width: '100%' }} />
                 </Form.Item>
                 <Form.Item
                   name="maxOccupancyRate"
@@ -387,14 +401,19 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
                     }),
                   ]}
                 >
-                  <InputNumber min={0} max={100} placeholder="Ví dụ: 90" style={{ width: '100%' }} />
+                  <InputNumber min={0} max={100} step={0.1} placeholder="Ví dụ: 90" style={{ width: '100%' }} />
                 </Form.Item>
               </div>
               <Form.Item name="multiplier" label="Hệ số nhân" rules={[{ required: true, message: 'Vui lòng nhập hệ số nhân' }]}>
                 <InputNumber min={0.1} step={0.1} placeholder="Ví dụ: 1.2" style={{ width: '100%' }} />
               </Form.Item>
-              <Form.Item name="label" label="Nhãn (ví dụ: LOW, MEDIUM, HIGH, FULL)">
-                <Input placeholder="Ví dụ: HIGH" />
+              <Form.Item name="label" label="Nhãn quy tắc" rules={[{ required: true, message: 'Vui lòng chọn nhãn' }]}>
+                <Select placeholder="Chọn nhãn" allowClear>
+                  <Select.Option value="LOW">Mật độ thấp </Select.Option>
+                  <Select.Option value="MEDIUM">Mật độ trung bình </Select.Option>
+                  <Select.Option value="HIGH">Mật độ cao </Select.Option>
+                  <Select.Option value="FULL">Bận hoàn toàn </Select.Option>
+                </Select>
               </Form.Item>
             </>
           )}
@@ -420,7 +439,7 @@ export const SubRulesManager = ({ rule }: SubRulesManagerProps) => {
                   <InputNumber min={0.1} step={0.1} placeholder="Ví dụ: 1.2" style={{ width: '100%' }} />
                 </Form.Item>
                 <Form.Item name="fixedPricePerKwh" label="Giá cố định (VND)" style={{ flex: 1 }}>
-                  <InputNumber min={0} step={100} placeholder="Bỏ trống nếu không override" style={{ width: '100%' }} />
+                  <InputNumber min={0} step={100} placeholder="Bỏ trống nếu không ghi đè" style={{ width: '100%' }} />
                 </Form.Item>
               </div>
             </>
